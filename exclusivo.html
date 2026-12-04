@@ -465,7 +465,6 @@ async function abrirCobro(boton, ruta, texto) {
         }
         return;
     }
-    const original = boton.textContent;
     boton.disabled = true;
     boton.textContent = texto;
     try {
@@ -483,11 +482,25 @@ async function abrirCobro(boton, ruta, texto) {
         if (!data.checkout) throw new Error("La pasarela no devolvió el cobro");
         location.href = data.checkout;
     } catch (err) {
-        boton.disabled = false;
-        boton.textContent = original;
+        restaurarBotonesPago();
         mostrarEstado(err.message, false);
     }
 }
+
+function restaurarBotonesPago() {
+    const uala = document.getElementById("btn-uala");
+    const paypal = document.getElementById("btn-pp");
+    if (uala && !uala.hidden) {
+        uala.disabled = false;
+        uala.textContent = "Pagar con Ualá";
+    }
+    if (paypal && !paypal.hidden) {
+        paypal.disabled = false;
+        paypal.textContent = "Pagar con PayPal";
+    }
+}
+
+window.addEventListener("pageshow", restaurarBotonesPago);
 
 document.getElementById("btn-uala").addEventListener("click", (evento) => {
     abrirCobro(evento.currentTarget, "/api/exclusivo-cobro", "Abriendo Ualá");
