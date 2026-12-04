@@ -160,7 +160,7 @@ function renderContainer(user) {
                 <input type="email" id="login-email" placeholder="${t.emailPH}">
                 <input type="password" id="login-password" placeholder="${t.passPH}">
                 <button class="btn-acceder" onclick="iniciarSesion()">${t.acceder}</button>
-                <button class="btn-registrarse" onclick="window.location.href='auth.html'">${t.registrarse}</button>
+                <button class="btn-registrarse" onclick="window.location.href='${enlaceRegistro()}'">${t.registrarse}</button>
             </div>`;
     }
  
@@ -205,6 +205,14 @@ document.addEventListener('click', (e) => {
     if (lw && !lw.contains(e.target)) { langAbierto = false; lw.classList.remove("lang-open"); }
 });
  
+function enlaceRegistro() {
+    const pagina = (location.pathname.split("/").pop() || "index.html").replace(/[^a-zA-Z0-9._-]/g, "");
+    if (pagina && pagina !== "index.html" && pagina.endsWith(".html")) {
+        return `auth.html?next=${encodeURIComponent(pagina)}`;
+    }
+    return "auth.html";
+}
+
 window.iniciarSesion = async () => {
     try {
         const email = document.getElementById('login-email').value;

@@ -259,6 +259,8 @@ fetchGlobalStats();
             .btn-pp { background: #ffc439; color: #111; }
             .btn-pp:disabled { opacity: 0.55; cursor: default; }
             .ex-estado { margin-top: 14px; font-family: sans-serif; font-weight: normal; color: var(--cian-neon); font-size: 0.85rem; }
+            .ex-hint-cuenta { margin-top: 12px; font-family: sans-serif; font-weight: normal; color: #888; font-size: 0.8rem; }
+            .ex-hint-cuenta a { color: var(--cian-neon); }
             .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 28px 36px 40px; }
             .ex-card { background: #111; border: 1px solid #2c2c2c; border-top: 4px solid var(--cian-neon); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
             .ex-card.bloqueada { filter: grayscale(0.4); opacity: 0.85; }
@@ -286,6 +288,7 @@ fetchGlobalStats();
                 <button class="btn-pp" id="btn-pp" type="button">Pagar con PayPal</button>
             </div>
             <div class="ex-estado" id="estado-pago">Revisando la sesión.</div>
+            <p class="ex-hint-cuenta" id="hint-cuenta" hidden>Si ya tenés cuenta, entrá arriba. Si no, <a href="auth.html?next=exclusivo.html">creá una</a> y volvés acá a pagar.</p>
         </div>
         <div class="ex-aviso-wrap">
             <div class="aviso-descargas">
@@ -407,9 +410,11 @@ async function alEntrar(user) {
     pintarTarjetas();
     if (!user) {
         botonesPago().forEach((boton) => { boton.disabled = false; boton.hidden = false; });
-        mostrarEstado("Entrá con tu cuenta. Las tarjetas siguen bloqueadas.", false);
+        document.getElementById("hint-cuenta").hidden = false;
+        mostrarEstado("Entrá con tu cuenta arriba para pagar. Las tarjetas siguen bloqueadas.", false);
         return;
     }
+    document.getElementById("hint-cuenta").hidden = true;
     botonesPago().forEach((boton) => { boton.disabled = true; });
     const vuelta = new URLSearchParams(location.search).get("pago");
     const ordenPaypal = new URLSearchParams(location.search).get("token");
@@ -451,7 +456,13 @@ async function alEntrar(user) {
 
 async function abrirCobro(boton, ruta, texto) {
     if (!usuarioActual) {
-        location.href = "auth.html";
+        document.getElementById("hint-cuenta").hidden = false;
+        mostrarEstado("Entrá con tu cuenta arriba para pagar. Si no tenés, creá una y volvés acá.", false);
+        const email = document.getElementById("login-email");
+        if (email) {
+            email.focus();
+            email.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         return;
     }
     const original = boton.textContent;

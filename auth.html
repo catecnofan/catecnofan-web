@@ -301,7 +301,7 @@ fetchGlobalStats();
                 </button>
 
                 <div class="ya-tengo-cuenta">
-                    ¿Ya tenés cuenta? <a href="index.html">Iniciá sesión desde el inicio</a>
+                    ¿Ya tenés cuenta? <a href="index.html" id="link-login">Iniciá sesión desde el inicio</a>
                 </div>
             </div>
 
@@ -320,7 +320,7 @@ fetchGlobalStats();
 </footer>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
@@ -333,9 +333,21 @@ fetchGlobalStats();
         appId: "1:670781631971:web:7fa547d5392149c05304d6"
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = getApps().find((item) => item.name === "login") || initializeApp(firebaseConfig, "login");
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    function destinoTrasAuth() {
+        const next = new URLSearchParams(location.search).get("next") || sessionStorage.getItem("ctf_volver") || "";
+        if (/^[a-zA-Z0-9._-]+\.html$/.test(next)) return next;
+        return "index.html";
+    }
+    const volver = destinoTrasAuth();
+    const linkLogin = document.getElementById("link-login");
+    if (linkLogin) {
+        linkLogin.href = volver;
+        linkLogin.textContent = volver === "index.html" ? "Iniciá sesión desde el inicio" : "Iniciá sesión y volvé a pagar";
+    }
 
     // Contador de visitas
     async function handleCounter() {
@@ -393,8 +405,8 @@ fetchGlobalStats();
             mostrarMensaje("¡Bienvenido al Búnker, " + username + "! Redirigiendo...", "success");
 
             setTimeout(() => {
-                window.location.href = "index.html";
-            }, 2000);
+                window.location.href = destinoTrasAuth();
+            }, 1200);
 
         } catch (e) {
             let msg = "Error al crear la cuenta.";
