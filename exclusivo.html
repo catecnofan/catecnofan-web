@@ -349,10 +349,6 @@ const TARJETAS = [
     { titulo: "UFC 6", detalle: "Pack UFC 6." }
 ];
 
-function claveTitulo(texto) {
-    return String(texto || "").trim().toLocaleLowerCase("es").replace(/\s+/g, " ");
-}
-
 function tarjetaHtml(item, url) {
     const boton = url
         ? `<div class="ex-acciones"><a href="${esc(url)}" target="_blank" rel="noopener"><i class="fas fa-download"></i> Descargar</a><button class="btn-copiar" type="button" data-url="${esc(url)}"><i class="fas fa-copy"></i> Copiar enlace</button></div>`
@@ -367,27 +363,20 @@ function tarjetaHtml(item, url) {
 
 function pintarTarjetas(archivos, pagado) {
     const lista = (archivos || []).filter((item) => String(item.url || "").startsWith("https://"));
-    const enlaces = new Map();
-    lista.forEach((item) => enlaces.set(claveTitulo(item.titulo), item.url));
-    const usados = new Set();
-    const hayMatch = TARJETAS.some((item) => enlaces.has(claveTitulo(item.titulo)));
-    let html = "";
-    if (!pagado || hayMatch || lista.length === 0) {
-        html += TARJETAS.map((item) => {
-            const clave = claveTitulo(item.titulo);
-            const url = enlaces.get(clave);
-            if (url) usados.add(clave);
-            return tarjetaHtml(item, pagado ? url : "");
-        }).join("");
-    }
-    if (pagado) {
-        html += lista.filter((item) => !usados.has(claveTitulo(item.titulo))).map((item) => (
-            tarjetaHtml({ titulo: item.titulo, detalle: item.detalle || "Archivo exclusivo." }, item.url)
-        )).join("");
-    }
     const grilla = document.getElementById("grilla-links");
     grilla.hidden = false;
-    grilla.innerHTML = html;
+    if (pagado) {
+        if (!lista.length) {
+            grilla.innerHTML = "<p class=\"ex-estado\">Esta cuenta pagó. Si no ves los links, recargá. Si sigue así, avisale a CaTecnoFan.</p>";
+            return;
+        }
+        grilla.innerHTML = lista.map((item) => tarjetaHtml({
+            titulo: item.titulo,
+            detalle: item.detalle || "Archivo exclusivo."
+        }, item.url)).join("");
+        return;
+    }
+    grilla.innerHTML = TARJETAS.map((item) => tarjetaHtml(item, "")).join("");
 }
 
 function esc(texto) {
