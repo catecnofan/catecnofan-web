@@ -353,27 +353,41 @@ function claveTitulo(texto) {
     return String(texto || "").trim().toLocaleLowerCase("es").replace(/\s+/g, " ");
 }
 
-function pintarTarjetas(archivos) {
-    const enlaces = new Map();
-    (archivos || []).forEach((item) => {
-        const url = String(item.url || "");
-        if (!url.startsWith("https://")) return;
-        enlaces.set(claveTitulo(item.titulo), url);
-    });
-    const grilla = document.getElementById("grilla-links");
-    grilla.hidden = false;
-    grilla.innerHTML = TARJETAS.map((item) => {
-        const url = enlaces.get(claveTitulo(item.titulo));
-        const boton = url
-            ? `<div class="ex-acciones"><a href="${esc(url)}" target="_blank" rel="noopener"><i class="fas fa-download"></i> Descargar</a><button class="btn-copiar" type="button" data-url="${esc(url)}"><i class="fas fa-copy"></i> Copiar enlace</button></div>`
-            : `<span class="candado"><i class="fas fa-lock"></i> Bloqueado</span>`;
-        return `
+function tarjetaHtml(item, url) {
+    const boton = url
+        ? `<div class="ex-acciones"><a href="${esc(url)}" target="_blank" rel="noopener"><i class="fas fa-download"></i> Descargar</a><button class="btn-copiar" type="button" data-url="${esc(url)}"><i class="fas fa-copy"></i> Copiar enlace</button></div>`
+        : `<span class="candado"><i class="fas fa-lock"></i> Bloqueado</span>`;
+    return `
         <article class="ex-card${url ? "" : " bloqueada"}">
             <h3>${esc(item.titulo)}</h3>
             <p>${esc(item.detalle)}</p>
             ${boton}
         </article>`;
-    }).join("");
+}
+
+function pintarTarjetas(archivos, pagado) {
+    const lista = (archivos || []).filter((item) => String(item.url || "").startsWith("https://"));
+    const enlaces = new Map();
+    lista.forEach((item) => enlaces.set(claveTitulo(item.titulo), item.url));
+    const usados = new Set();
+    const hayMatch = TARJETAS.some((item) => enlaces.has(claveTitulo(item.titulo)));
+    let html = "";
+    if (!pagado || hayMatch || lista.length === 0) {
+        html += TARJETAS.map((item) => {
+            const clave = claveTitulo(item.titulo);
+            const url = enlaces.get(clave);
+            if (url) usados.add(clave);
+            return tarjetaHtml(item, pagado ? url : "");
+        }).join("");
+    }
+    if (pagado) {
+        html += lista.filter((item) => !usados.has(claveTitulo(item.titulo))).map((item) => (
+            tarjetaHtml({ titulo: item.titulo, detalle: item.detalle || "Archivo exclusivo." }, item.url)
+        )).join("");
+    }
+    const grilla = document.getElementById("grilla-links");
+    grilla.hidden = false;
+    grilla.innerHTML = html;
 }
 
 function esc(texto) {
@@ -405,28 +419,49 @@ function botonesPago() {
     return [document.getElementById("btn-uala"), document.getElementById("btn-pp")];
 }
 
+function guardarVueltaPaypal() {
+    const params = new URLSearchParams(location.search);
+    const vuelta = params.get("pago") || sessionStorage.getItem("ctf_pago") || "";
+    const ordenPaypal = params.get("token") || sessionStorage.getItem("ctf_paypal_orden") || "";
+    if (params.get("pago") === "paypal" && params.get("token")) {
+        sessionStorage.setItem("ctf_pago", "paypal");
+        sessionStorage.setItem("ctf_paypal_orden", params.get("token"));
+    } else if (params.get("pago")) {
+        sessionStorage.setItem("ctf_pago", params.get("pago"));
+    }
+    return { vuelta, ordenPaypal };
+}
+
 async function alEntrar(user) {
     usuarioActual = user;
-    pintarTarjetas();
+    const { vuelta, ordenPaypal } = guardarVueltaPaypal();
     if (!user) {
+        pintarTarjetas();
         botonesPago().forEach((boton) => { boton.disabled = false; boton.hidden = false; });
         document.getElementById("hint-cuenta").hidden = false;
-        mostrarEstado("Entrá con tu cuenta arriba para pagar. Las tarjetas siguen bloqueadas.", false);
+        if (vuelta === "paypal") {
+            mostrarEstado("Sign in with the same account you used to pay. Entrá con la misma cuenta con la que pagaste.", false);
+        } else {
+            mostrarEstado("Entrá con tu cuenta arriba para pagar. Las tarjetas siguen bloqueadas.", false);
+        }
         return;
     }
     document.getElementById("hint-cuenta").hidden = true;
     botonesPago().forEach((boton) => { boton.disabled = true; });
-    const vuelta = new URLSearchParams(location.search).get("pago");
-    const ordenPaypal = new URLSearchParams(location.search).get("token");
-    if (vuelta) history.replaceState(null, "", location.pathname);
+    if (location.search) history.replaceState(null, "", location.pathname);
     try {
-        if (vuelta === "paypal" && ordenPaypal) {
+        if ((vuelta === "paypal" || sessionStorage.getItem("ctf_pago") === "paypal") && ordenPaypal) {
             const token = await user.getIdToken();
-            await fetch(`${API}/api/exclusivo-paypal`, {
+            const res = await fetch(`${API}/api/exclusivo-paypal`, {
                 method: "POST",
                 headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
                 body: JSON.stringify({ orderId: ordenPaypal })
             });
+            const cobro = await res.json().catch(() => ({}));
+            if (res.ok && cobro.pagado) {
+                sessionStorage.removeItem("ctf_paypal_orden");
+                sessionStorage.removeItem("ctf_pago");
+            }
         }
         let data = await leerEstado(user);
         if (!data.pagado && (vuelta === "ok" || vuelta === "paypal")) {
@@ -437,9 +472,11 @@ async function alEntrar(user) {
             }
         }
         if (data.pagado) {
+            sessionStorage.removeItem("ctf_paypal_orden");
+            sessionStorage.removeItem("ctf_pago");
             botonesPago().forEach((boton) => { boton.hidden = true; });
             mostrarEstado("Esta cuenta ya pagó.", true);
-            pintarTarjetas(data.archivos || []);
+            pintarTarjetas(data.archivos || [], true);
             return;
         }
         if (vuelta === "error" || vuelta === "cancelado") {
