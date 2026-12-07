@@ -270,8 +270,7 @@ fetchGlobalStats();
             .btn-mp:disabled { opacity: 0.55; cursor: default; }
             .btn-pp { background: #ffc43a; color: #111; }
             .btn-pp:disabled { opacity: 0.55; cursor: default; }
-            .ex-estado { display: none; margin-top: 12px; font-family: sans-serif; font-weight: normal; color: var(--cian-neon); font-size: 0.85rem; }
-            .ex-estado.ex-estado-on { display: block; }
+            .ex-estado { margin-top: 12px; font-family: sans-serif; font-weight: normal; color: var(--cian-neon); font-size: 0.85rem; }
             .ex-sesion { margin-top: 14px; background: #151a1e; border-radius: 10px; padding: 14px 16px; }
             .ex-sesion-tit { margin: 0; font-family: sans-serif; font-weight: 700; color: var(--cian-neon); font-size: 0.95rem; }
             .ex-sesion-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #9aa; font-size: 0.82rem; }
@@ -313,7 +312,7 @@ fetchGlobalStats();
                     <p class="ex-sesion-tit">Iniciá sesión para realizar el pago</p>
                     <p class="ex-sesion-sub">Si todavía no tenés cuenta, <a href="auth.html?next=exclusivo.html">creá una</a> y volvé a esta página.</p>
                 </div>
-                <div class="ex-estado" id="estado-pago"></div>
+                <div class="ex-estado" id="estado-pago">Revisando la sesión.</div>
                 <div class="ex-pago-regla">
                     <p><strong>Términos y condiciones:</strong> Un único pago de 5 USD, sin caducidad. Habilita el portal exclusivo: los links de ahora y los que se agreguen después. El acceso queda vinculado a la cuenta con la que realizaste el pago.</p>
                     <hr>
@@ -448,8 +447,7 @@ async function leerEstado(user) {
 function mostrarEstado(texto, ok) {
     const estado = document.getElementById("estado-pago");
     const caja = document.getElementById("caja-pago");
-    estado.textContent = texto || "";
-    estado.classList.toggle("ex-estado-on", Boolean(texto));
+    estado.textContent = texto;
     if (!caja.classList.contains("ex-pago-ok")) caja.style.borderColor = ok ? "#4dff9e" : "#2a2a2a";
 }
 
@@ -493,7 +491,7 @@ async function alEntrar(user) {
         if (vuelta === "paypal") {
             mostrarEstado("Entrá con la misma cuenta con la que pagaste.", false);
         } else {
-            mostrarEstado("", false);
+            mostrarEstado("Entrá con tu cuenta arriba para pagar. Las tarjetas siguen bloqueadas.", false);
         }
         return;
     }
@@ -547,7 +545,7 @@ async function alEntrar(user) {
 async function abrirCobro(boton, ruta, texto) {
     if (!usuarioActual) {
         document.getElementById("hint-cuenta").hidden = false;
-        mostrarEstado("", false);
+        mostrarEstado("Entrá con tu cuenta arriba para pagar. Si no tenés, creá una y volvés acá.", false);
         const email = document.getElementById("login-email");
         if (email) {
             email.focus();
