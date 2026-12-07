@@ -265,7 +265,10 @@ fetchGlobalStats();
             .ex-card { background: #111; border: 1px solid #2c2c2c; border-top: 4px solid var(--cian-neon); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
             .ex-card.bloqueada { filter: grayscale(0.4); opacity: 0.85; }
             .ex-card h3 { margin: 0; color: var(--amarillo-neon); font-size: 0.95rem; text-transform: uppercase; }
-            .ex-card p { margin: 0; font-family: sans-serif; font-weight: normal; color: #aaa; font-size: 0.85rem; flex: 1; }
+            .ex-card .ex-meta { display: flex; flex-direction: column; gap: 4px; flex: 1; font-family: sans-serif; }
+            .ex-card p { margin: 0; font-weight: normal; color: #aaa; font-size: 0.85rem; }
+            .ex-card .ex-peso { margin: 0; font-size: 0.88rem; font-weight: 800; color: #f2f2f2; letter-spacing: 0.2px; }
+            .ex-card .ex-espacio { margin: 0; font-size: 0.72rem; font-weight: normal; color: #8a8a8a; line-height: 1.35; }
             .ex-acciones { display: flex; flex-direction: column; align-items: center; gap: 8px; }
             .ex-card a, .ex-card span.candado { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px; border-radius: 8px; text-decoration: none; font-size: 0.78rem; text-transform: uppercase; font-family: 'Arial Black', sans-serif; width: 100%; box-sizing: border-box; }
             .ex-card a { border: 2px solid var(--cian-neon); color: var(--cian-neon); }
@@ -338,16 +341,16 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const API = "https://ctfbackend.vercel.app";
 const TARJETAS = [
-    { titulo: "UFC 2", detalle: "Juego de PS4. 19,8GB" },
-    { titulo: "UFC 3", detalle: "Juego de PS4. 17,6GB" },
-    { titulo: "UFC 3 Update", detalle: "Actualización v1.14. 4,1GB" },
-    { titulo: "UFC 4", detalle: "Juego de PS4. 22,9GB" },
-    { titulo: "UFC 4 Update", detalle: "Actualización v28.00. 8,4GB" },
-    { titulo: "UFC 4 USA", detalle: "Juego principal. Versión USA, CUSA14204. 23,0GB" },
-    { titulo: "UFC 4 USA Update", detalle: "Actualización v28.00 para la versión USA. Backport 5.05, 6.72 y 7.02. 8,5GB" },
-    { titulo: "UFC 5", detalle: "Pack UFC 5. Descarga 51,6GB Espacio necesario 115GB" },
-    { titulo: "UFC 6", detalle: "Pack UFC 6. Descarga 71,9GB Espacio necesario 155GB" },
-    { titulo: "GTA VI", detalle: "V1.0.2.2 + game_scarlett_master.exe 209GB" }
+    { titulo: "UFC 2", detalle: "Juego de PS4.", peso: "19,8 GB" },
+    { titulo: "UFC 3", detalle: "Juego de PS4.", peso: "17,6 GB" },
+    { titulo: "UFC 3 Update", detalle: "Actualización v1.14.", peso: "4,1 GB" },
+    { titulo: "UFC 4", detalle: "Juego de PS4.", peso: "22,9 GB" },
+    { titulo: "UFC 4 Update", detalle: "Actualización v28.00.", peso: "8,4 GB" },
+    { titulo: "UFC 4 USA", detalle: "Versión USA, CUSA14204.", peso: "23,0 GB" },
+    { titulo: "UFC 4 USA Update", detalle: "Backport 5.05, 6.72 y 7.02.", peso: "8,5 GB" },
+    { titulo: "UFC 5", detalle: "Pack UFC 5.", peso: "51,6 GB", espacio: "115 GB" },
+    { titulo: "UFC 6", detalle: "Pack UFC 6.", peso: "71,9 GB", espacio: "155 GB" },
+    { titulo: "GTA VI", detalle: "V1.0.2.2 + game_scarlett_master.exe", peso: "199,1 GB", espacio: "209 GB" }
 ];
 
 function claveTitulo(texto) {
@@ -358,10 +361,16 @@ function tarjetaHtml(item, url) {
     const boton = url
         ? `<div class="ex-acciones"><a href="${esc(url)}" target="_blank" rel="noopener"><i class="fas fa-download"></i> Descargar</a><button class="btn-copiar" type="button" data-url="${esc(url)}"><i class="fas fa-copy"></i> Copiar enlace</button></div>`
         : `<span class="candado"><i class="fas fa-lock"></i> Bloqueado</span>`;
+    const peso = item.peso ? `<div class="ex-peso">${esc(item.peso)}</div>` : "";
+    const espacio = item.espacio ? `<div class="ex-espacio">Espacio necesario al descomprimir: ${esc(item.espacio)}</div>` : "";
     return `
         <article class="ex-card${url ? "" : " bloqueada"}">
             <h3>${esc(item.titulo)}</h3>
-            <p>${esc(item.detalle)}</p>
+            <div class="ex-meta">
+                <p>${esc(item.detalle)}</p>
+                ${peso}
+                ${espacio}
+            </div>
             ${boton}
         </article>`;
 }
