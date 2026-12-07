@@ -250,26 +250,33 @@ fetchGlobalStats();
             .ex-hero h1 span { color: var(--cian-neon); }
             .ex-hero > p { font-family: sans-serif; font-weight: normal; color: #bbb; max-width: 640px; margin: 0 auto; line-height: 1.5; }
             .ex-col { padding: 18px 36px 28px; }
-            .ex-pago { margin: 0; width: 100%; max-width: none; background: #111; border: 1px solid #333; border-radius: 12px; padding: 22px; text-align: center; box-sizing: border-box; }
-            .ex-pago.ex-pago-ok { max-width: none; padding: 14px 22px; }
-            .ex-precio { color: var(--amarillo-neon); font-size: 2rem; margin: 0 0 6px; }
-            .ex-pago small { display: block; font-family: sans-serif; color: #888; font-weight: normal; margin-bottom: 16px; }
-            .ex-pago-regla { margin-top: 16px; padding-top: 14px; border-top: 1px solid #2a2a2a; font-family: sans-serif; font-weight: normal; font-size: 0.72rem; color: #8a8a8a; line-height: 1.45; text-align: center; }
+            .ex-pago { margin: 0; width: 100%; max-width: none; background: #0e0e0e; border: 1px solid #2a2a2a; border-radius: 18px; padding: 28px 24px 22px; text-align: center; box-sizing: border-box; }
+            .ex-pago.ex-pago-ok { max-width: none; padding: 16px 22px; }
+            .ex-precio { color: #ffe14a; font-size: 2.05rem; margin: 0 0 8px; letter-spacing: 0.5px; }
+            .ex-pago-sub { margin: 0; font-family: sans-serif; font-weight: 600; color: #9a9a9a; font-size: 0.92rem; }
+            .ex-pago-via { margin: 6px 0 18px; font-family: sans-serif; font-weight: normal; color: #7a7a7a; font-size: 0.82rem; }
+            .ex-pago-regla { margin-top: 18px; padding-top: 16px; border-top: 1px solid #2f2f2f; font-family: sans-serif; font-weight: normal; font-size: 0.78rem; color: #8d8d8d; line-height: 1.5; text-align: left; }
             .ex-pago-regla p { margin: 0; }
-            .ex-pago-regla p + p { margin-top: 8px; }
-            .ex-pago-regla a { color: var(--cian-neon); }
+            .ex-pago-regla strong { color: #e8e8e8; font-weight: 700; }
+            .ex-pago-regla hr { border: 0; border-top: 1px solid #2f2f2f; margin: 16px 0 12px; }
+            .ex-pago-contacto { text-align: center; color: #8d8d8d; }
+            .ex-pago-regla a { color: var(--cian-neon); font-weight: 700; text-decoration: none; }
             .ex-ya-pago { margin: 0; font-family: sans-serif; font-weight: 700; color: #4dff9e; font-size: 0.92rem; }
             .ex-ya-pago-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #888; font-size: 0.75rem; line-height: 1.4; }
             .ex-ya-pago-sub a { color: var(--cian-neon); }
-            .ex-botones { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-            .ex-botones button { border: none; cursor: pointer; border-radius: 8px; padding: 12px 18px; font-family: 'Arial Black', sans-serif; text-transform: uppercase; font-size: 0.75rem; }
-            .btn-mp { background: #00b1ea; color: #041820; }
+            .ex-botones { display: flex; gap: 12px; }
+            .ex-botones button { flex: 1; border: none; cursor: pointer; border-radius: 10px; padding: 14px 12px; font-family: 'Arial Black', sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.4px; }
+            .btn-mp { background: #00b4e6; color: #041820; }
             .btn-mp:disabled { opacity: 0.55; cursor: default; }
-            .btn-pp { background: #ffc439; color: #111; }
+            .btn-pp { background: #ffc43a; color: #111; }
             .btn-pp:disabled { opacity: 0.55; cursor: default; }
-            .ex-estado { margin-top: 14px; font-family: sans-serif; font-weight: normal; color: var(--cian-neon); font-size: 0.85rem; }
-            .ex-hint-cuenta { margin-top: 12px; font-family: sans-serif; font-weight: normal; color: #888; font-size: 0.8rem; }
-            .ex-hint-cuenta a { color: var(--cian-neon); }
+            .ex-estado { display: none; margin-top: 12px; font-family: sans-serif; font-weight: normal; color: var(--cian-neon); font-size: 0.85rem; }
+            .ex-estado.ex-estado-on { display: block; }
+            .ex-sesion { margin-top: 14px; background: #151a1e; border-radius: 10px; padding: 14px 16px; }
+            .ex-sesion-tit { margin: 0; font-family: sans-serif; font-weight: 700; color: var(--cian-neon); font-size: 0.95rem; }
+            .ex-sesion-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #9aa; font-size: 0.82rem; }
+            .ex-sesion-sub a { color: var(--cian-neon); }
+            @media (max-width: 640px) { .ex-botones { flex-direction: column; } }
             .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 16px 0; }
             .ex-card { background: #111; border: 1px solid #2c2c2c; border-top: 4px solid var(--cian-neon); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
             .ex-card.bloqueada { filter: grayscale(0.4); opacity: 0.85; }
@@ -296,16 +303,21 @@ fetchGlobalStats();
         <div class="ex-pago" id="caja-pago">
             <div id="caja-cobro">
                 <div class="ex-precio">5 USD</div>
-                <small>Acá se paga con Ualá. Desde el exterior, con PayPal. El mismo pago abre todas las tarjetas.</small>
+                <p class="ex-pago-sub">Pago único · Acceso permanente</p>
+                <p class="ex-pago-via">Argentina: Ualá · Exterior: PayPal</p>
                 <div class="ex-botones">
                     <button class="btn-mp" id="btn-uala" type="button">Pagar con Ualá</button>
                     <button class="btn-pp" id="btn-pp" type="button">Pagar con PayPal</button>
                 </div>
-                <div class="ex-estado" id="estado-pago">Revisando la sesión.</div>
-                <p class="ex-hint-cuenta" id="hint-cuenta" hidden>Si ya tenés cuenta, entrá arriba. Si no, <a href="auth.html?next=exclusivo.html">creá una</a> y volvés acá a pagar.</p>
+                <div class="ex-sesion" id="hint-cuenta" hidden>
+                    <p class="ex-sesion-tit">Iniciá sesión para realizar el pago</p>
+                    <p class="ex-sesion-sub">Si todavía no tenés cuenta, <a href="auth.html?next=exclusivo.html">creá una</a> y volvé a esta página.</p>
+                </div>
+                <div class="ex-estado" id="estado-pago"></div>
                 <div class="ex-pago-regla">
-                    <p>Un único pago de 5 USD, sin caducidad. Habilita el portal exclusivo: los links de ahora y los que se agreguen después. El acceso queda vinculado a la cuenta con la que realizaste el pago.</p>
-                    <p>Si pagaste y seguís viendo los enlaces bloqueados, escribinos de inmediato a <a href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a>.</p>
+                    <p><strong>Términos y condiciones:</strong> Un único pago de 5 USD, sin caducidad. Habilita el portal exclusivo: los links de ahora y los que se agreguen después. El acceso queda vinculado a la cuenta con la que realizaste el pago.</p>
+                    <hr>
+                    <p class="ex-pago-contacto">Si pagaste y seguís viendo los enlaces bloqueados, escribinos de inmediato a<br><a href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a></p>
                 </div>
             </div>
             <div id="caja-pagado" hidden>
@@ -436,8 +448,9 @@ async function leerEstado(user) {
 function mostrarEstado(texto, ok) {
     const estado = document.getElementById("estado-pago");
     const caja = document.getElementById("caja-pago");
-    estado.textContent = texto;
-    if (!caja.classList.contains("ex-pago-ok")) caja.style.borderColor = ok ? "#4dff9e" : "#333";
+    estado.textContent = texto || "";
+    estado.classList.toggle("ex-estado-on", Boolean(texto));
+    if (!caja.classList.contains("ex-pago-ok")) caja.style.borderColor = ok ? "#4dff9e" : "#2a2a2a";
 }
 
 function mostrarCajaPago(pagado) {
@@ -478,9 +491,9 @@ async function alEntrar(user) {
         botonesPago().forEach((boton) => { boton.disabled = false; boton.hidden = false; });
         document.getElementById("hint-cuenta").hidden = false;
         if (vuelta === "paypal") {
-            mostrarEstado("Sign in with the same account you used to pay. Entrá con la misma cuenta con la que pagaste.", false);
+            mostrarEstado("Entrá con la misma cuenta con la que pagaste.", false);
         } else {
-            mostrarEstado("Entrá con tu cuenta arriba para pagar. Las tarjetas siguen bloqueadas.", false);
+            mostrarEstado("", false);
         }
         return;
     }
@@ -534,7 +547,7 @@ async function alEntrar(user) {
 async function abrirCobro(boton, ruta, texto) {
     if (!usuarioActual) {
         document.getElementById("hint-cuenta").hidden = false;
-        mostrarEstado("Entrá con tu cuenta arriba para pagar. Si no tenés, creá una y volvés acá.", false);
+        mostrarEstado("", false);
         const email = document.getElementById("login-email");
         if (email) {
             email.focus();
