@@ -124,11 +124,6 @@
             transition: 0.25s; white-space: nowrap;
         }
         .aviso-descargas .btn-brave:hover { background: #ffb066; box-shadow: 0 0 18px rgba(255,154,60,0.4); }
-        .aviso-pago { margin-top: 14px; }
-        .aviso-pago i.aviso-info-icon { color: var(--cian-neon); font-size: 1em; }
-        .aviso-pago a.aviso-mail { color: var(--cian-neon); word-break: break-all; }
-        .aviso-pago p + p { margin-top: 8px; }
-
         @media (max-width: 700px) {
             .aviso-cuerpo { flex-direction: column; align-items: flex-start; text-align: left; }
             .aviso-descargas .btn-brave { align-self: stretch; justify-content: center; }
@@ -253,9 +248,17 @@ fetchGlobalStats();
             .ex-hero h1 { margin: 0 0 10px; text-transform: uppercase; font-size: 1.7rem; color: #fff; }
             .ex-hero h1 span { color: var(--cian-neon); }
             .ex-hero > p { font-family: sans-serif; font-weight: normal; color: #bbb; max-width: 560px; margin: 0 auto; line-height: 1.5; }
-            .ex-pago { margin: 28px auto; max-width: 640px; background: #111; border: 1px solid #333; border-radius: 14px; padding: 22px; text-align: center; }
+            .ex-pago { margin: 20px auto 8px; max-width: 640px; background: #111; border: 1px solid #333; border-radius: 14px; padding: 22px; text-align: center; }
+            .ex-pago.ex-pago-ok { max-width: 520px; padding: 12px 18px; }
             .ex-precio { color: var(--amarillo-neon); font-size: 2rem; margin: 0 0 6px; }
             .ex-pago small { display: block; font-family: sans-serif; color: #888; font-weight: normal; margin-bottom: 16px; }
+            .ex-pago-regla { margin-top: 16px; padding-top: 14px; border-top: 1px solid #2a2a2a; font-family: sans-serif; font-weight: normal; font-size: 0.72rem; color: #8a8a8a; line-height: 1.45; text-align: center; }
+            .ex-pago-regla p { margin: 0; }
+            .ex-pago-regla p + p { margin-top: 8px; }
+            .ex-pago-regla a { color: var(--cian-neon); }
+            .ex-ya-pago { margin: 0; font-family: sans-serif; font-weight: 700; color: #4dff9e; font-size: 0.92rem; }
+            .ex-ya-pago-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #888; font-size: 0.75rem; line-height: 1.4; }
+            .ex-ya-pago-sub a { color: var(--cian-neon); }
             .ex-botones { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
             .ex-botones button { border: none; cursor: pointer; border-radius: 8px; padding: 12px 18px; font-family: 'Arial Black', sans-serif; text-transform: uppercase; font-size: 0.75rem; }
             .btn-mp { background: #00b1ea; color: #041820; }
@@ -265,7 +268,7 @@ fetchGlobalStats();
             .ex-estado { margin-top: 14px; font-family: sans-serif; font-weight: normal; color: var(--cian-neon); font-size: 0.85rem; }
             .ex-hint-cuenta { margin-top: 12px; font-family: sans-serif; font-weight: normal; color: #888; font-size: 0.8rem; }
             .ex-hint-cuenta a { color: var(--cian-neon); }
-            .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 28px 36px 40px; }
+            .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 20px 36px 16px; }
             .ex-card { background: #111; border: 1px solid #2c2c2c; border-top: 4px solid var(--cian-neon); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
             .ex-card.bloqueada { filter: grayscale(0.4); opacity: 0.85; }
             .ex-card h3 { margin: 0; color: var(--amarillo-neon); font-size: 0.95rem; text-transform: uppercase; }
@@ -288,28 +291,27 @@ fetchGlobalStats();
             <p>Un pago de 5 USD habilita las tarjetas de este sector para la cuenta con la que entraste.</p>
         </section>
         <div class="ex-pago" id="caja-pago">
-            <div class="ex-precio">5 USD</div>
-            <small>Acá se paga con Ualá. Desde el exterior, con PayPal. El mismo pago abre todas las tarjetas.</small>
-            <div class="ex-botones">
-                <button class="btn-mp" id="btn-uala" type="button">Pagar con Ualá</button>
-                <button class="btn-pp" id="btn-pp" type="button">Pagar con PayPal</button>
+            <div id="caja-cobro">
+                <div class="ex-precio">5 USD</div>
+                <small>Acá se paga con Ualá. Desde el exterior, con PayPal. El mismo pago abre todas las tarjetas.</small>
+                <div class="ex-botones">
+                    <button class="btn-mp" id="btn-uala" type="button">Pagar con Ualá</button>
+                    <button class="btn-pp" id="btn-pp" type="button">Pagar con PayPal</button>
+                </div>
+                <div class="ex-estado" id="estado-pago">Revisando la sesión.</div>
+                <p class="ex-hint-cuenta" id="hint-cuenta" hidden>Si ya tenés cuenta, entrá arriba. Si no, <a href="auth.html?next=exclusivo.html">creá una</a> y volvés acá a pagar.</p>
+                <div class="ex-pago-regla">
+                    <p>Un único pago de 5 USD, sin caducidad. Habilita el portal exclusivo: los links de ahora y los que se agreguen después. El acceso queda vinculado a la cuenta con la que realizaste el pago.</p>
+                    <p>Si pagaste y seguís viendo los enlaces bloqueados, escribinos de inmediato a <a href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a>.</p>
+                </div>
             </div>
-            <div class="ex-estado" id="estado-pago">Revisando la sesión.</div>
-            <p class="ex-hint-cuenta" id="hint-cuenta" hidden>Si ya tenés cuenta, entrá arriba. Si no, <a href="auth.html?next=exclusivo.html">creá una</a> y volvés acá a pagar.</p>
+            <div id="caja-pagado" hidden>
+                <p class="ex-ya-pago">Esta cuenta ya pagó.</p>
+                <p class="ex-ya-pago-sub">Si ves los enlaces bloqueados, escribinos a <a href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a>.</p>
+            </div>
         </div>
+        <div class="ex-grid" id="grilla-links" hidden></div>
         <div class="ex-aviso-wrap">
-            <div class="aviso-descargas aviso-pago">
-                <div class="aviso-titulo-row">
-                    <i class="fas fa-circle-info aviso-info-icon"></i>
-                    <h4>Sobre el pago</h4>
-                </div>
-                <div class="aviso-cuerpo">
-                    <div class="aviso-texto">
-                        <p>Un único pago de 5 USD, sin caducidad. Habilita el portal exclusivo: los links de ahora y los que se agreguen después. El acceso queda vinculado a la cuenta con la que realizaste el pago.</p>
-                        <p>Si pagaste y seguís viendo los enlaces bloqueados, escribinos de inmediato a <a class="aviso-mail" href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a>.</p>
-                    </div>
-                </div>
-            </div>
             <div class="aviso-descargas">
                 <div class="aviso-titulo-row">
                     <i class="fas fa-triangle-exclamation aviso-warn-icon"></i>
@@ -324,7 +326,6 @@ fetchGlobalStats();
                 </div>
             </div>
         </div>
-        <div class="ex-grid" id="grilla-links" hidden></div>
     </div>
 
 </div>
@@ -432,7 +433,17 @@ function mostrarEstado(texto, ok) {
     const estado = document.getElementById("estado-pago");
     const caja = document.getElementById("caja-pago");
     estado.textContent = texto;
-    caja.style.borderColor = ok ? "#4dff9e" : "#333";
+    if (!caja.classList.contains("ex-pago-ok")) caja.style.borderColor = ok ? "#4dff9e" : "#333";
+}
+
+function mostrarCajaPago(pagado) {
+    const cobro = document.getElementById("caja-cobro");
+    const listo = document.getElementById("caja-pagado");
+    const caja = document.getElementById("caja-pago");
+    cobro.hidden = pagado;
+    listo.hidden = !pagado;
+    caja.classList.toggle("ex-pago-ok", pagado);
+    caja.style.borderColor = pagado ? "#4dff9e" : "#333";
 }
 
 let usuarioActual = null;
@@ -458,6 +469,7 @@ async function alEntrar(user) {
     usuarioActual = user;
     const { vuelta, ordenPaypal } = guardarVueltaPaypal();
     if (!user) {
+        mostrarCajaPago(false);
         pintarTarjetas();
         botonesPago().forEach((boton) => { boton.disabled = false; boton.hidden = false; });
         document.getElementById("hint-cuenta").hidden = false;
@@ -497,10 +509,11 @@ async function alEntrar(user) {
             sessionStorage.removeItem("ctf_paypal_orden");
             sessionStorage.removeItem("ctf_pago");
             botonesPago().forEach((boton) => { boton.hidden = true; });
-            mostrarEstado("Esta cuenta ya pagó.", true);
+            mostrarCajaPago(true);
             pintarTarjetas(data.archivos || [], true);
             return;
         }
+        mostrarCajaPago(false);
         if (vuelta === "error" || vuelta === "cancelado") {
             mostrarEstado("El pago no se confirmó. Las tarjetas siguen bloqueadas.", false);
         } else {
@@ -508,6 +521,7 @@ async function alEntrar(user) {
         }
         botonesPago().forEach((boton) => { boton.disabled = false; boton.hidden = false; });
     } catch (err) {
+        mostrarCajaPago(false);
         botonesPago().forEach((boton) => { boton.disabled = false; boton.hidden = false; });
         mostrarEstado(err.message, false);
     }
