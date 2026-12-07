@@ -124,6 +124,10 @@
             transition: 0.25s; white-space: nowrap;
         }
         .aviso-descargas .btn-brave:hover { background: #ffb066; box-shadow: 0 0 18px rgba(255,154,60,0.4); }
+        .aviso-pago { margin-top: 14px; }
+        .aviso-pago i.aviso-info-icon { color: var(--cian-neon); font-size: 1em; }
+        .aviso-pago a.aviso-mail { color: var(--cian-neon); word-break: break-all; }
+        .aviso-pago p + p { margin-top: 8px; }
 
         @media (max-width: 700px) {
             .aviso-cuerpo { flex-direction: column; align-items: flex-start; text-align: left; }
@@ -294,6 +298,18 @@ fetchGlobalStats();
             <p class="ex-hint-cuenta" id="hint-cuenta" hidden>Si ya tenés cuenta, entrá arriba. Si no, <a href="auth.html?next=exclusivo.html">creá una</a> y volvés acá a pagar.</p>
         </div>
         <div class="ex-aviso-wrap">
+            <div class="aviso-descargas aviso-pago">
+                <div class="aviso-titulo-row">
+                    <i class="fas fa-circle-info aviso-info-icon"></i>
+                    <h4>Sobre el pago</h4>
+                </div>
+                <div class="aviso-cuerpo">
+                    <div class="aviso-texto">
+                        <p>Un único pago de 5 USD, sin caducidad. Habilita el portal exclusivo: los links de ahora y los que se agreguen después. El acceso queda vinculado a la cuenta con la que realizaste el pago.</p>
+                        <p>Si pagaste y seguís viendo los enlaces bloqueados, escribinos de inmediato a <a class="aviso-mail" href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a>.</p>
+                    </div>
+                </div>
+            </div>
             <div class="aviso-descargas">
                 <div class="aviso-titulo-row">
                     <i class="fas fa-triangle-exclamation aviso-warn-icon"></i>
@@ -610,6 +626,5 @@ window.addEventListener("load", () => {
 });
 </script>
 <script type="module" src="login.js"></script>
-<script type="module" src="popout-brave.js"></script>
 </body>
 </html>
