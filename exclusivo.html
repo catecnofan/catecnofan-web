@@ -253,8 +253,8 @@ fetchGlobalStats();
             .ex-pago { margin: 0; width: 100%; max-width: none; background: #0e0e0e; border: 1px solid #2a2a2a; border-radius: 18px; padding: 28px 24px 22px; text-align: center; box-sizing: border-box; }
             .ex-pago.ex-pago-ok { max-width: none; padding: 16px 22px; }
             .ex-precio { color: #ffe14a; font-size: 2.05rem; margin: 0 0 8px; letter-spacing: 0.5px; }
-            .ex-pago-sub { margin: 0; font-family: sans-serif; font-weight: 600; color: #9a9a9a; font-size: 0.92rem; }
-            .ex-pago-via { margin: 6px 0 18px; font-family: sans-serif; font-weight: normal; color: #7a7a7a; font-size: 0.82rem; }
+            .ex-pago-sub { margin: 0 0 18px; font-family: sans-serif; font-weight: 600; color: #9a9a9a; font-size: 0.92rem; }
+            .ex-pago-via { display: none; }
             .ex-pago-regla { margin-top: 18px; padding-top: 16px; border-top: 1px solid #2f2f2f; font-family: sans-serif; font-weight: normal; font-size: 0.78rem; color: #8d8d8d; line-height: 1.5; text-align: left; }
             .ex-pago-regla p { margin: 0; }
             .ex-pago-regla strong { color: #e8e8e8; font-weight: 700; }
@@ -264,7 +264,8 @@ fetchGlobalStats();
             .ex-ya-pago { margin: 0; font-family: sans-serif; font-weight: 700; color: #4dff9e; font-size: 0.92rem; }
             .ex-ya-pago-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #888; font-size: 0.75rem; line-height: 1.4; }
             .ex-ya-pago-sub a { color: var(--cian-neon); }
-            .ex-botones { display: flex; gap: 12px; }
+            .ex-pago-accion { width: 60%; max-width: 60%; margin: 0 auto; box-sizing: border-box; }
+            .ex-botones { display: flex; gap: 12px; justify-content: center; width: 100%; }
             .ex-botones button { flex: 1; border: none; cursor: pointer; border-radius: 10px; padding: 14px 12px; font-family: 'Arial Black', sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.4px; }
             .ex-botones button[hidden] { display: none !important; }
             .btn-mp { background: #00b4e6; color: #041820; }
@@ -275,48 +276,68 @@ fetchGlobalStats();
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                gap: 6px;
-                line-height: 1.25;
+                gap: 5px;
+                line-height: 1.2;
                 text-transform: none;
+                background: #fff;
+                color: #111;
+                border: 1px solid #e6e6e6;
+                border-radius: 12px;
+                padding: 12px 14px 10px;
+                width: 100%;
+                box-sizing: border-box;
+                box-shadow: 0 0 0 1px rgba(0, 180, 230, 0.22), 0 0 16px rgba(0, 180, 230, 0.28), 0 0 28px rgba(0, 180, 230, 0.14);
+                transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+            }
+            .btn-mp.btn-uala-card:hover:not(:disabled) {
+                border-color: #cfefff;
+                box-shadow: 0 0 0 1px rgba(0, 180, 230, 0.4), 0 0 20px rgba(0, 180, 230, 0.38), 0 0 34px rgba(0, 180, 230, 0.2);
+                transform: translateY(-1px);
+            }
+            .btn-mp.btn-uala-card:disabled {
+                opacity: 0.7;
             }
             .btn-uala-card .btn-uala-es {
                 font-family: 'Arial Black', sans-serif;
-                font-size: 0.82rem;
+                font-size: 0.98rem;
                 letter-spacing: 0.5px;
                 text-transform: uppercase;
+                color: #111;
             }
             .btn-uala-card .btn-uala-en {
                 font-family: sans-serif;
                 font-weight: 700;
-                font-size: 0.68rem;
-                letter-spacing: 0.2px;
+                font-size: 0.72rem;
+                letter-spacing: 0.25px;
                 text-transform: uppercase;
-                opacity: 0.9;
+                color: #222;
             }
             .btn-uala-card .btn-uala-brands {
                 display: flex;
                 align-items: center;
-                gap: 8px;
+                gap: 10px;
             }
             .btn-uala-card .btn-uala-brands svg {
-                height: 18px;
+                height: 24px;
                 width: auto;
                 display: block;
             }
             .btn-uala-card .btn-uala-powered {
                 font-family: sans-serif;
                 font-weight: 600;
-                font-size: 0.62rem;
+                font-size: 0.58rem;
                 letter-spacing: 0.2px;
                 text-transform: none;
-                opacity: 0.75;
+                color: #777;
             }
-            .ex-estado { margin-top: 12px; font-family: sans-serif; font-weight: normal; color: var(--cian-neon); font-size: 0.85rem; }
-            .ex-sesion { margin-top: 14px; background: #151a1e; border-radius: 10px; padding: 14px 16px; }
-            .ex-sesion-tit { margin: 0; font-family: sans-serif; font-weight: 700; color: var(--cian-neon); font-size: 0.95rem; }
-            .ex-sesion-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #9aa; font-size: 0.82rem; }
-            .ex-sesion-sub a { color: var(--cian-neon); }
-            @media (max-width: 640px) { .ex-botones { flex-direction: column; } }
+            .ex-sesion { margin-top: 14px; width: 100%; box-sizing: border-box; background: #151a1e; border-radius: 10px; padding: 14px 16px; text-align: center; }
+            .ex-estado { margin: 0; font-family: sans-serif; font-weight: 700; color: var(--cian-neon); font-size: 0.95rem; }
+            .ex-sesion-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #cfcfcf; font-size: 0.82rem; }
+            .ex-sesion-sub a { color: var(--cian-neon); font-weight: 700; text-decoration: underline; }
+            @media (max-width: 640px) {
+                .ex-pago-accion { width: 100%; max-width: 100%; }
+                .ex-botones { flex-direction: column; }
+            }
             .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 16px 0; }
             .ex-card { background: #111; border: 1px solid #2c2c2c; border-top: 4px solid var(--cian-neon); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
             .ex-card.bloqueada { filter: grayscale(0.4); opacity: 0.85; }
@@ -345,35 +366,36 @@ fetchGlobalStats();
                 <div class="ex-precio">5 USD</div>
                 <p class="ex-pago-sub">Pago único · Acceso permanente</p>
                 <p class="ex-pago-via">Pago con tarjeta</p>
-                <div class="ex-botones">
-                    <button class="btn-mp btn-uala-card" id="btn-uala" type="button">
-                        <span class="btn-uala-es">Pagar con tarjeta</span>
-                        <span class="btn-uala-en">Pay with credit or debit card</span>
-                        <span class="btn-uala-brands" aria-hidden="true">
-                            <svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visa">
-                                <rect width="48" height="16" rx="2" fill="#1A1F71"/>
-                                <text x="24" y="11.5" text-anchor="middle" fill="#fff" font-family="Arial Black, Arial, sans-serif" font-size="8" font-style="italic">VISA</text>
-                            </svg>
-                            <svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mastercard">
-                                <rect width="48" height="16" rx="2" fill="#000"/>
-                                <circle cx="20" cy="8" r="5.2" fill="#EB001B"/>
-                                <circle cx="28" cy="8" r="5.2" fill="#F79E1B"/>
-                                <path d="M24 3.8a5.2 5.2 0 0 1 0 8.4 5.2 5.2 0 0 1 0-8.4z" fill="#FF5F00"/>
-                            </svg>
-                        </span>
-                        <span class="btn-uala-powered">Powered by Ualá Bis</span>
-                    </button>
-                    <button class="btn-pp" id="btn-pp" type="button" hidden>Pagar con PayPal</button>
-                </div>
-                <div class="ex-sesion" id="hint-cuenta" hidden>
-                    <p class="ex-sesion-tit">Iniciá sesión para realizar el pago</p>
-                    <p class="ex-sesion-sub">Si todavía no tenés cuenta, <a href="auth.html?next=exclusivo.html">creá una</a> y volvé a esta página.</p>
-                </div>
-                <div class="ex-estado" id="estado-pago">Revisando la sesión.</div>
-                <div class="ex-pago-regla">
-                    <p><strong>Términos y condiciones:</strong> Un único pago de 5 USD, sin caducidad. Habilita el portal exclusivo: los links de ahora y los que se agreguen después. El acceso queda vinculado a la cuenta con la que realizaste el pago.</p>
-                    <hr>
-                    <p class="ex-pago-contacto">Si pagaste y seguís viendo los enlaces bloqueados, escribinos de inmediato a<br><a href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a></p>
+                <div class="ex-pago-accion">
+                    <div class="ex-botones">
+                        <button class="btn-mp btn-uala-card" id="btn-uala" type="button">
+                            <span class="btn-uala-es">Pagar con tarjeta</span>
+                            <span class="btn-uala-en">Pay with credit or debit card</span>
+                            <span class="btn-uala-brands" aria-hidden="true">
+                                <svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visa">
+                                    <rect width="48" height="16" rx="2" fill="#1A1F71"/>
+                                    <text x="24" y="11.5" text-anchor="middle" fill="#fff" font-family="Arial Black, Arial, sans-serif" font-size="8" font-style="italic">VISA</text>
+                                </svg>
+                                <svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mastercard">
+                                    <rect width="48" height="16" rx="2" fill="#000"/>
+                                    <circle cx="20" cy="8" r="5.2" fill="#EB001B"/>
+                                    <circle cx="28" cy="8" r="5.2" fill="#F79E1B"/>
+                                    <path d="M24 3.8a5.2 5.2 0 0 1 0 8.4 5.2 5.2 0 0 1 0-8.4z" fill="#FF5F00"/>
+                                </svg>
+                            </span>
+                            <span class="btn-uala-powered">Powered by Ualá Bis</span>
+                        </button>
+                        <button class="btn-pp" id="btn-pp" type="button" hidden>Pagar con PayPal</button>
+                    </div>
+                    <div class="ex-sesion" id="hint-cuenta">
+                        <div class="ex-estado" id="estado-pago">Revisando la sesión.</div>
+                        <p class="ex-sesion-sub" id="hint-registro" hidden>¿No tenés cuenta? <a href="auth.html?next=exclusivo.html">Registrate</a></p>
+                    </div>
+                    <div class="ex-pago-regla">
+                        <p><strong>Términos y condiciones:</strong> Un único pago de 5 USD habilita permanentemente las descargas actuales y futuras para tu cuenta.</p>
+                        <hr>
+                        <p class="ex-pago-contacto">¿Problemas con tu pago?<br><a href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a></p>
+                    </div>
                 </div>
             </div>
             <div id="caja-pagado" hidden>
@@ -564,15 +586,15 @@ async function alEntrar(user) {
         mostrarCajaPago(false);
         pintarTarjetas();
         mostrarBotonesCobro();
-        document.getElementById("hint-cuenta").hidden = false;
+        document.getElementById("hint-registro").hidden = false;
         if (vuelta === "paypal") {
             mostrarEstado("Entrá con la misma cuenta con la que pagaste.", false);
         } else {
-            mostrarEstado("Entrá con tu cuenta arriba para pagar. Las tarjetas siguen bloqueadas.", false);
+            mostrarEstado("Iniciá sesión para continuar", false);
         }
         return;
     }
-    document.getElementById("hint-cuenta").hidden = true;
+    document.getElementById("hint-registro").hidden = true;
     botonesPago().forEach((boton) => { boton.disabled = true; });
     if (location.search) history.replaceState(null, "", location.pathname);
     try {
@@ -621,8 +643,8 @@ async function alEntrar(user) {
 
 async function abrirCobro(boton, ruta, texto) {
     if (!usuarioActual) {
-        document.getElementById("hint-cuenta").hidden = false;
-        mostrarEstado("Entrá con tu cuenta arriba para pagar. Si no tenés, creá una y volvés acá.", false);
+        document.getElementById("hint-registro").hidden = false;
+        mostrarEstado("Iniciá sesión para continuar", false);
         const email = document.getElementById("login-email");
         if (email) {
             email.focus();
