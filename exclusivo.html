@@ -349,25 +349,19 @@ fetchGlobalStats();
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                flex-wrap: wrap;
-                gap: 8px;
+                flex-wrap: nowrap;
+                gap: 6px;
                 margin-top: 2px;
+                max-width: 100%;
             }
             .pay-brands img {
-                height: 26px;
-                width: 54px;
+                height: 18px;
+                width: auto;
+                max-height: 18px;
                 object-fit: contain;
                 object-position: center;
                 display: block;
-                border-radius: 5px;
-                background: #fff;
-                box-sizing: border-box;
-                padding: 2px 4px;
-            }
-            .btn-gumroad .pay-brands img[src="pay-apple.png"],
-            .btn-gumroad .pay-brands img[src="pay-google.png"] {
-                background: transparent;
-                padding: 0;
+                flex: 0 0 auto;
             }
             .btn-uala-card .btn-uala-powered {
                 font-family: sans-serif;
@@ -419,18 +413,18 @@ fetchGlobalStats();
                             <span class="btn-uala-es">Pagar con tarjeta</span>
                             <span class="btn-uala-en">Pay with credit or debit card</span>
                             <span class="pay-brands" aria-hidden="true">
-                                <img src="pay-visa.png" alt="" width="54" height="26" decoding="async">
-                                <img src="pay-mastercard.png" alt="" width="54" height="26" decoding="async">
+                                <img src="pay-visa.png" alt="" height="18" decoding="async">
+                                <img src="pay-mastercard.png" alt="" height="18" decoding="async">
                             </span>
                             <span class="btn-uala-powered">Powered by Ualá Bis</span>
                         </button>
                         <button class="btn-gumroad" id="btn-gumroad" type="button">
                             <span class="btn-gr-es">Pagar 6 USD · Internacional</span>
                             <span class="pay-brands" aria-hidden="true">
-                                <img src="pay-apple.png" alt="" width="54" height="26" decoding="async">
-                                <img src="pay-google.png" alt="" width="54" height="26" decoding="async">
-                                <img src="pay-visa.png" alt="" width="54" height="26" decoding="async">
-                                <img src="pay-mastercard.png" alt="" width="54" height="26" decoding="async">
+                                <img src="pay-apple.png" alt="" height="18" decoding="async">
+                                <img src="pay-google.png" alt="" height="18" decoding="async">
+                                <img src="pay-visa.png" alt="" height="18" decoding="async">
+                                <img src="pay-mastercard.png" alt="" height="18" decoding="async">
                             </span>
                             <span class="btn-gr-powered">Powered by Gumroad</span>
                         </button>
