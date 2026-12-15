@@ -346,22 +346,30 @@ fetchGlobalStats();
                 color: #222;
             }
             .pay-brands {
-                display: flex;
+                display: inline-flex;
                 align-items: center;
                 justify-content: center;
                 flex-wrap: nowrap;
-                gap: 6px;
+                gap: 7px;
                 margin-top: 2px;
                 max-width: 100%;
             }
             .pay-brands img {
-                height: 18px;
+                height: 20px;
                 width: auto;
-                max-height: 18px;
+                max-height: 20px;
                 object-fit: contain;
                 object-position: center;
                 display: block;
                 flex: 0 0 auto;
+            }
+            .pay-brands img[src="pay-visa.png"] {
+                height: 16px;
+                max-height: 16px;
+            }
+            .pay-brands img[src="pay-mastercard.png"] {
+                height: 22px;
+                max-height: 22px;
             }
             .btn-uala-card .btn-uala-powered {
                 font-family: sans-serif;
