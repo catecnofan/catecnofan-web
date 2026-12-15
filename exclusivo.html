@@ -767,6 +767,30 @@ function urlCheckoutGumroad(user) {
     return `${GUMROAD_PRODUCTO}?${params.toString()}`;
 }
 
+/** Pop-up centrado del tamaño del checkout completo (2 columnas), sin cortar el Pay. */
+function abrirVentanaGumroad(url) {
+    const margen = 24;
+    const anchoIdeal = 1100;
+    const altoIdeal = 1000;
+    const ancho = Math.max(960, Math.min(anchoIdeal, screen.availWidth - margen));
+    const alto = Math.max(880, Math.min(altoIdeal, screen.availHeight - margen));
+    const left = Math.max(0, Math.round((screen.availWidth - ancho) / 2));
+    const top = Math.max(0, Math.round((screen.availHeight - alto) / 2));
+    const features = [
+        `width=${ancho}`,
+        `height=${alto}`,
+        `left=${left}`,
+        `top=${top}`,
+        "scrollbars=yes",
+        "resizable=yes",
+        "toolbar=no",
+        "menubar=no",
+        "location=yes",
+        "status=no"
+    ].join(",");
+    return window.open(url, "ctf_gumroad_checkout", features);
+}
+
 let pollGumroadActivo = false;
 
 async function esperarDesbloqueoGumroad() {
@@ -807,12 +831,17 @@ async function abrirGumroad(boton) {
     boton.disabled = true;
     sessionStorage.setItem("ctf_pago", "gumroad");
     const url = urlCheckoutGumroad(usuarioActual);
-    const link = document.createElement("a");
-    link.href = url;
-    link.style.display = "none";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    const popup = abrirVentanaGumroad(url);
+    if (!popup) {
+        // Bloqueo de pop-ups: misma pestaña para no perder el cobro
+        location.href = url;
+        return;
+    }
+    try {
+        popup.focus();
+    } catch (_) {
+        /* ignore */
+    }
     esperarDesbloqueoGumroad();
 }
 
