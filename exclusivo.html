@@ -646,6 +646,7 @@ async function alEntrar(user) {
     usuarioActual = user;
     const { vuelta, ordenPaypal } = guardarVueltaPaypal();
     if (!user) {
+        if (pollGumroadActivo) pollGumroadId += 1;
         mostrarCajaPago(false);
         pintarTarjetas();
         mostrarBotonesCobro();
@@ -658,6 +659,9 @@ async function alEntrar(user) {
         return;
     }
     document.getElementById("hint-registro").hidden = true;
+    if (pollGumroadActivo && sessionStorage.getItem("ctf_pago") === "gumroad") {
+        return;
+    }
     botonesPago().forEach((boton) => { boton.disabled = true; });
     if (location.search) history.replaceState(null, "", location.pathname);
     try {
@@ -674,9 +678,12 @@ async function alEntrar(user) {
                 sessionStorage.removeItem("ctf_pago");
             }
         }
+        if (sessionStorage.getItem("ctf_pago") === "gumroad" || vuelta === "gumroad") {
+            esperarDesbloqueoGumroad(null);
+            return;
+        }
         let data = await leerEstado(user);
-        const esperandoPago = vuelta === "ok" || vuelta === "paypal" || vuelta === "gumroad"
-            || sessionStorage.getItem("ctf_pago") === "gumroad";
+        const esperandoPago = vuelta === "ok" || vuelta === "paypal";
         if (!data.pagado && esperandoPago) {
             mostrarEstado("Estamos confirmando el pago de esta cuenta.", false);
             for (let i = 0; i < 4 && !data.pagado; i++) {
@@ -792,28 +799,83 @@ function abrirVentanaGumroad(url) {
 }
 
 let pollGumroadActivo = false;
+let pollGumroadId = 0;
+let popupGumroad = null;
 
-async function esperarDesbloqueoGumroad() {
+function desbloquearPorGumroad(archivos) {
+    sessionStorage.removeItem("ctf_pago");
+    popupGumroad = null;
+    botonesPago().forEach((boton) => { boton.hidden = true; });
+    mostrarCajaPago(true);
+    pintarTarjetas(archivos || [], true);
+}
+
+async function esperarDesbloqueoGumroad(popup) {
     if (!usuarioActual || pollGumroadActivo) return;
+    const id = ++pollGumroadId;
     pollGumroadActivo = true;
-    mostrarEstado("Confirmando pago con Gumroad…", false);
+    popupGumroad = popup || null;
+    sessionStorage.setItem("ctf_pago", "gumroad");
+    if (popup) mostrarEstado("Esperando confirmación del pago…", false);
     try {
-        for (let i = 0; i < 15; i++) {
-            if (sessionStorage.getItem("ctf_pago") !== "gumroad") return;
-            await new Promise((resolver) => setTimeout(resolver, 2000));
-            const data = await leerEstado(usuarioActual);
-            if (data.pagado) {
-                sessionStorage.removeItem("ctf_pago");
-                await alEntrar(usuarioActual);
+        while (id === pollGumroadId && sessionStorage.getItem("ctf_pago") === "gumroad") {
+            let cerrado = !popup;
+            if (popup) {
+                try {
+                    cerrado = popup.closed === true;
+                } catch (_) {
+                    cerrado = true;
+                }
+            }
+            if (cerrado) {
+                popupGumroad = null;
+                restaurarBotonesPago();
+                mostrarCajaPago(false);
+                mostrarBotonesCobro();
+                mostrarEstado("Esta cuenta todavía no pagó. Las descargas están bloqueadas.", false);
+                const hasta = Date.now() + 120000;
+                while (id === pollGumroadId && sessionStorage.getItem("ctf_pago") === "gumroad" && Date.now() < hasta) {
+                    await new Promise((resolver) => setTimeout(resolver, 2000));
+                    if (id !== pollGumroadId) return;
+                    let data = null;
+                    try {
+                        data = await leerEstado(usuarioActual);
+                    } catch (_) {
+                        continue;
+                    }
+                    if (id !== pollGumroadId) return;
+                    if (data?.pagado) {
+                        desbloquearPorGumroad(data.archivos);
+                        return;
+                    }
+                }
+                if (id === pollGumroadId) sessionStorage.removeItem("ctf_pago");
                 return;
             }
+
+            let data = null;
+            try {
+                data = await leerEstado(usuarioActual);
+            } catch (_) {
+                data = null;
+            }
+            if (id !== pollGumroadId) return;
+            if (data?.pagado) {
+                try {
+                    popup.close();
+                } catch (_) {
+                    /* ignore */
+                }
+                desbloquearPorGumroad(data.archivos);
+                return;
+            }
+            await new Promise((resolver) => setTimeout(resolver, 2000));
         }
-        mostrarEstado("Seguimos esperando la confirmación de Gumroad. Si ya pagaste, volvé a esta pestaña; el acceso se desbloquea solo.", false);
-    } catch (err) {
-        mostrarEstado(err.message, false);
     } finally {
-        pollGumroadActivo = false;
-        restaurarBotonesPago();
+        if (id === pollGumroadId) {
+            pollGumroadActivo = false;
+            if (popupGumroad === popup) popupGumroad = null;
+        }
     }
 }
 
@@ -842,21 +904,13 @@ async function abrirGumroad(boton) {
     } catch (_) {
         /* ignore */
     }
-    esperarDesbloqueoGumroad();
+    esperarDesbloqueoGumroad(popup);
 }
 
-document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && sessionStorage.getItem("ctf_pago") === "gumroad") {
-        esperarDesbloqueoGumroad();
-    }
+window.addEventListener("pageshow", () => {
+    if (pollGumroadActivo) return;
+    restaurarBotonesPago();
 });
-window.addEventListener("focus", () => {
-    if (sessionStorage.getItem("ctf_pago") === "gumroad") {
-        esperarDesbloqueoGumroad();
-    }
-});
-
-window.addEventListener("pageshow", restaurarBotonesPago);
 
 document.getElementById("btn-uala").addEventListener("click", (evento) => {
     abrirCobro(evento.currentTarget, "/api/exclusivo-cobro", "Abriendo pago…");
