@@ -646,7 +646,9 @@ async function alEntrar(user) {
     usuarioActual = user;
     const { vuelta, ordenPaypal } = guardarVueltaPaypal();
     if (!user) {
-        if (pollGumroadActivo) pollGumroadId += 1;
+        pollGumroadId += 1;
+        pollGumroadActivo = false;
+        popupGumroad = null;
         mostrarCajaPago(false);
         pintarTarjetas();
         mostrarBotonesCobro();
@@ -810,15 +812,27 @@ function desbloquearPorGumroad(archivos) {
     pintarTarjetas(archivos || [], true);
 }
 
+function mismaCuentaGumroad(uid) {
+    return Boolean(usuarioActual && usuarioActual.uid === uid);
+}
+
 async function esperarDesbloqueoGumroad(popup) {
-    if (!usuarioActual || pollGumroadActivo) return;
+    if (!usuarioActual) return;
+    if (pollGumroadActivo) {
+        if (!popup) return;
+        // Reabrir durante espera silenciosa: cancelar vencimiento anterior y adoptar el nuevo pop-up
+        pollGumroadId += 1;
+        pollGumroadActivo = false;
+        popupGumroad = null;
+    }
     const id = ++pollGumroadId;
+    const uid = usuarioActual.uid;
     pollGumroadActivo = true;
     popupGumroad = popup || null;
     sessionStorage.setItem("ctf_pago", "gumroad");
     if (popup) mostrarEstado("Esperando confirmación del pago…", false);
     try {
-        while (id === pollGumroadId && sessionStorage.getItem("ctf_pago") === "gumroad") {
+        while (id === pollGumroadId && sessionStorage.getItem("ctf_pago") === "gumroad" && mismaCuentaGumroad(uid)) {
             let cerrado = !popup;
             if (popup) {
                 try {
@@ -829,21 +843,32 @@ async function esperarDesbloqueoGumroad(popup) {
             }
             if (cerrado) {
                 popupGumroad = null;
+                let dataCierre = null;
+                try {
+                    dataCierre = await leerEstado(usuarioActual);
+                } catch (_) {
+                    dataCierre = null;
+                }
+                if (id !== pollGumroadId || !mismaCuentaGumroad(uid)) return;
+                if (dataCierre?.pagado) {
+                    desbloquearPorGumroad(dataCierre.archivos);
+                    return;
+                }
                 restaurarBotonesPago();
                 mostrarCajaPago(false);
                 mostrarBotonesCobro();
                 mostrarEstado("Esta cuenta todavía no pagó. Las descargas están bloqueadas.", false);
                 const hasta = Date.now() + 120000;
-                while (id === pollGumroadId && sessionStorage.getItem("ctf_pago") === "gumroad" && Date.now() < hasta) {
+                while (id === pollGumroadId && sessionStorage.getItem("ctf_pago") === "gumroad" && mismaCuentaGumroad(uid) && Date.now() < hasta) {
                     await new Promise((resolver) => setTimeout(resolver, 2000));
-                    if (id !== pollGumroadId) return;
+                    if (id !== pollGumroadId || !mismaCuentaGumroad(uid)) return;
                     let data = null;
                     try {
                         data = await leerEstado(usuarioActual);
                     } catch (_) {
                         continue;
                     }
-                    if (id !== pollGumroadId) return;
+                    if (id !== pollGumroadId || !mismaCuentaGumroad(uid)) return;
                     if (data?.pagado) {
                         desbloquearPorGumroad(data.archivos);
                         return;
@@ -859,7 +884,7 @@ async function esperarDesbloqueoGumroad(popup) {
             } catch (_) {
                 data = null;
             }
-            if (id !== pollGumroadId) return;
+            if (id !== pollGumroadId || !mismaCuentaGumroad(uid)) return;
             if (data?.pagado) {
                 try {
                     popup.close();
