@@ -694,9 +694,9 @@ async function alEntrar(user) {
         }
         mostrarCajaPago(false);
         if (vuelta === "error" || vuelta === "cancelado") {
-            mostrarEstado("El pago no se confirmó. Las tarjetas siguen bloqueadas.", false);
+            mostrarEstado("El pago no se confirmó. Las descargas siguen bloqueadas.", false);
         } else {
-            mostrarEstado("Esta cuenta todavía no pagó. Las tarjetas están bloqueadas.", false);
+            mostrarEstado("Esta cuenta todavía no pagó. Las descargas están bloqueadas.", false);
         }
         mostrarBotonesCobro();
     } catch (err) {
