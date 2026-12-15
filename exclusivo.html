@@ -272,6 +272,47 @@ fetchGlobalStats();
             .btn-mp:disabled { opacity: 0.55; cursor: default; }
             .btn-pp { background: #ffc43a; color: #111; }
             .btn-pp:disabled { opacity: 0.55; cursor: default; }
+            .btn-gumroad {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 4px;
+                line-height: 1.2;
+                text-transform: none;
+                background: #1a1a1a;
+                color: #fff;
+                border: 1px solid #3a3a3a;
+                border-radius: 12px;
+                padding: 12px 14px 10px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .btn-gumroad:hover:not(:disabled) {
+                border-color: #5a5a5a;
+                background: #222;
+            }
+            .btn-gumroad:disabled { opacity: 0.55; cursor: default; }
+            .btn-gumroad .btn-gr-es {
+                font-family: 'Arial Black', sans-serif;
+                font-size: 0.92rem;
+                letter-spacing: 0.4px;
+                text-transform: uppercase;
+            }
+            .btn-gumroad .btn-gr-en {
+                font-family: sans-serif;
+                font-weight: 700;
+                font-size: 0.68rem;
+                letter-spacing: 0.2px;
+                text-transform: uppercase;
+                color: #cfcfcf;
+            }
+            .btn-gumroad .btn-gr-powered {
+                font-family: sans-serif;
+                font-weight: 600;
+                font-size: 0.58rem;
+                color: #888;
+                text-transform: none;
+            }
             .btn-mp.btn-uala-card {
                 display: flex;
                 flex-direction: column;
@@ -384,6 +425,11 @@ fetchGlobalStats();
                                 </svg>
                             </span>
                             <span class="btn-uala-powered">Powered by Ualá Bis</span>
+                        </button>
+                        <button class="btn-gumroad" id="btn-gumroad" type="button">
+                            <span class="btn-gr-es">Pagar 6 USD · Internacional</span>
+                            <span class="btn-gr-en">Card / Apple Pay / Google Pay</span>
+                            <span class="btn-gr-powered">Powered by Gumroad</span>
                         </button>
                         <button class="btn-pp" id="btn-pp" type="button" hidden>Pagar con PayPal</button>
                     </div>
@@ -546,11 +592,18 @@ function mostrarCajaPago(pagado) {
 let usuarioActual = null;
 
 function botonesPago() {
-    return [document.getElementById("btn-uala"), document.getElementById("btn-pp")];
+    return [
+        document.getElementById("btn-uala"),
+        document.getElementById("btn-gumroad"),
+        document.getElementById("btn-pp")
+    ].filter(Boolean);
 }
 
 const btnUalaEl = document.getElementById("btn-uala");
 const ualaBtnHtmlOriginal = btnUalaEl ? btnUalaEl.innerHTML : "";
+const btnGumroadEl = document.getElementById("btn-gumroad");
+const gumroadBtnHtmlOriginal = btnGumroadEl ? btnGumroadEl.innerHTML : "";
+const GUMROAD_PRODUCTO = "https://ponzone4.gumroad.com/l/catecnofan";
 
 function mantenerPaypalOculto() {
     const paypal = document.getElementById("btn-pp");
@@ -562,6 +615,11 @@ function mostrarBotonesCobro() {
     if (uala) {
         uala.disabled = false;
         uala.hidden = false;
+    }
+    const gumroad = document.getElementById("btn-gumroad");
+    if (gumroad) {
+        gumroad.disabled = false;
+        gumroad.hidden = false;
     }
     mantenerPaypalOculto();
 }
@@ -612,7 +670,9 @@ async function alEntrar(user) {
             }
         }
         let data = await leerEstado(user);
-        if (!data.pagado && (vuelta === "ok" || vuelta === "paypal")) {
+        const esperandoPago = vuelta === "ok" || vuelta === "paypal" || vuelta === "gumroad"
+            || sessionStorage.getItem("ctf_pago") === "gumroad";
+        if (!data.pagado && esperandoPago) {
             mostrarEstado("Estamos confirmando el pago de esta cuenta.", false);
             for (let i = 0; i < 4 && !data.pagado; i++) {
                 await new Promise((resolver) => setTimeout(resolver, 2000));
@@ -676,10 +736,15 @@ async function abrirCobro(boton, ruta, texto) {
 
 function restaurarBotonesPago() {
     const uala = document.getElementById("btn-uala");
+    const gumroad = document.getElementById("btn-gumroad");
     const paypal = document.getElementById("btn-pp");
     if (uala) {
         uala.disabled = false;
         if (ualaBtnHtmlOriginal) uala.innerHTML = ualaBtnHtmlOriginal;
+    }
+    if (gumroad) {
+        gumroad.disabled = false;
+        if (gumroadBtnHtmlOriginal) gumroad.innerHTML = gumroadBtnHtmlOriginal;
     }
     if (paypal) {
         paypal.disabled = false;
@@ -688,10 +753,61 @@ function restaurarBotonesPago() {
     mantenerPaypalOculto();
 }
 
+function urlCheckoutGumroad(user) {
+    const params = new URLSearchParams({
+        wanted: "true",
+        uid: user.uid
+    });
+    if (user.email) params.set("email", user.email);
+    return `${GUMROAD_PRODUCTO}?${params.toString()}`;
+}
+
+async function abrirGumroad(boton) {
+    if (!usuarioActual) {
+        document.getElementById("hint-registro").hidden = false;
+        mostrarEstado("Iniciá sesión para continuar", false);
+        const email = document.getElementById("login-email");
+        if (email) {
+            email.focus();
+            email.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+    }
+    boton.disabled = true;
+    sessionStorage.setItem("ctf_pago", "gumroad");
+    const url = urlCheckoutGumroad(usuarioActual);
+    const link = document.createElement("a");
+    link.href = url;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    mostrarEstado("Confirmando pago con Gumroad…", false);
+    try {
+        for (let i = 0; i < 8; i++) {
+            await new Promise((resolver) => setTimeout(resolver, 2000));
+            const data = await leerEstado(usuarioActual);
+            if (data.pagado) {
+                sessionStorage.removeItem("ctf_pago");
+                await alEntrar(usuarioActual);
+                return;
+            }
+        }
+        mostrarEstado("Si ya pagaste, esperá unos segundos y recargá. Si no se desbloquea, escribinos.", false);
+    } catch (err) {
+        mostrarEstado(err.message, false);
+    } finally {
+        restaurarBotonesPago();
+    }
+}
+
 window.addEventListener("pageshow", restaurarBotonesPago);
 
 document.getElementById("btn-uala").addEventListener("click", (evento) => {
     abrirCobro(evento.currentTarget, "/api/exclusivo-cobro", "Abriendo pago…");
+});
+document.getElementById("btn-gumroad").addEventListener("click", (evento) => {
+    abrirGumroad(evento.currentTarget);
 });
 document.getElementById("btn-pp").addEventListener("click", (evento) => {
     abrirCobro(evento.currentTarget, "/api/exclusivo-paypal", "Abriendo PayPal");
@@ -755,5 +871,6 @@ window.addEventListener("load", () => {
 });
 </script>
 <script type="module" src="login.js"></script>
+<script src="https://gumroad.com/js/gumroad.js" defer></script>
 </body>
 </html>
