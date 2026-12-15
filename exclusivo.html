@@ -399,13 +399,13 @@ fetchGlobalStats();
         </style>
         <section class="ex-hero">
             <h1>Descargas <span>exclusivas</span></h1>
-            <p>Un pago de 5 USD habilita las tarjetas de este sector para la cuenta con la que entraste.</p>
+            <p>Un pago habilita las tarjetas de este sector para la cuenta con la que entraste: 5 USD (Ualá, Argentina) o 6 USD (Gumroad, internacional).</p>
         </section>
         <div class="ex-col">
         <div class="ex-pago" id="caja-pago">
             <div id="caja-cobro">
-                <div class="ex-precio">5 USD</div>
-                <p class="ex-pago-sub">Pago único · Acceso permanente</p>
+                <div class="ex-precio">5 USD · 6 USD</div>
+                <p class="ex-pago-sub">Pago único · Acceso permanente · Ualá 5 USD · Gumroad 6 USD</p>
                 <p class="ex-pago-via">Pago con tarjeta</p>
                 <div class="ex-pago-accion">
                     <div class="ex-botones">
@@ -438,7 +438,7 @@ fetchGlobalStats();
                         <p class="ex-sesion-sub" id="hint-registro" hidden>¿No tenés cuenta? <a href="auth.html?next=exclusivo.html">Registrate</a></p>
                     </div>
                     <div class="ex-pago-regla">
-                        <p><strong>Términos y condiciones:</strong> Un único pago de 5 USD habilita permanentemente las descargas actuales y futuras para tu cuenta.</p>
+                        <p><strong>Términos y condiciones:</strong> Un único pago (5 USD con Ualá o 6 USD con Gumroad) habilita permanentemente las descargas actuales y futuras para tu cuenta.</p>
                         <hr>
                         <p class="ex-pago-contacto">¿Problemas con tu pago?<br><a href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a></p>
                     </div>
@@ -762,6 +762,32 @@ function urlCheckoutGumroad(user) {
     return `${GUMROAD_PRODUCTO}?${params.toString()}`;
 }
 
+let pollGumroadActivo = false;
+
+async function esperarDesbloqueoGumroad() {
+    if (!usuarioActual || pollGumroadActivo) return;
+    pollGumroadActivo = true;
+    mostrarEstado("Confirmando pago con Gumroad…", false);
+    try {
+        for (let i = 0; i < 15; i++) {
+            if (sessionStorage.getItem("ctf_pago") !== "gumroad") return;
+            await new Promise((resolver) => setTimeout(resolver, 2000));
+            const data = await leerEstado(usuarioActual);
+            if (data.pagado) {
+                sessionStorage.removeItem("ctf_pago");
+                await alEntrar(usuarioActual);
+                return;
+            }
+        }
+        mostrarEstado("Seguimos esperando la confirmación de Gumroad. Si ya pagaste, volvé a esta pestaña; el acceso se desbloquea solo.", false);
+    } catch (err) {
+        mostrarEstado(err.message, false);
+    } finally {
+        pollGumroadActivo = false;
+        restaurarBotonesPago();
+    }
+}
+
 async function abrirGumroad(boton) {
     if (!usuarioActual) {
         document.getElementById("hint-registro").hidden = false;
@@ -782,24 +808,19 @@ async function abrirGumroad(boton) {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    mostrarEstado("Confirmando pago con Gumroad…", false);
-    try {
-        for (let i = 0; i < 8; i++) {
-            await new Promise((resolver) => setTimeout(resolver, 2000));
-            const data = await leerEstado(usuarioActual);
-            if (data.pagado) {
-                sessionStorage.removeItem("ctf_pago");
-                await alEntrar(usuarioActual);
-                return;
-            }
-        }
-        mostrarEstado("Si ya pagaste, esperá unos segundos y recargá. Si no se desbloquea, escribinos.", false);
-    } catch (err) {
-        mostrarEstado(err.message, false);
-    } finally {
-        restaurarBotonesPago();
-    }
+    esperarDesbloqueoGumroad();
 }
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && sessionStorage.getItem("ctf_pago") === "gumroad") {
+        esperarDesbloqueoGumroad();
+    }
+});
+window.addEventListener("focus", () => {
+    if (sessionStorage.getItem("ctf_pago") === "gumroad") {
+        esperarDesbloqueoGumroad();
+    }
+});
 
 window.addEventListener("pageshow", restaurarBotonesPago);
 
