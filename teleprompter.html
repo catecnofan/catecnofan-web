@@ -1,4 +1,427 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CaTecnoFan Teleprompter</title><style> *{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif}header{background:#171717;padding:10px}select,button{font-size:17px;color:white;background:#333;border:1px solid #666;border-radius:6px;padding:10px;margin:3px}select{width:98%}label{display:inline-block;margin:6px 12px}input{vertical-align:middle;width:130px}#view{overflow:auto;-webkit-overflow-scrolling:touch}#script{white-space:pre-wrap;text-align:center;font-size:36px;line-height:1.6;padding:30px 8% 60vh}#play{background:#fff;color:#000;font-weight:bold}#status{color:#aaa;font-size:13px}#show{position:fixed;top:5px;right:5px;display:none;opacity:.7}</style></head><body><header id="head"><select id="block"></select><div><label>Velocidad <span id="sv">40</span> <input id="speed" type="range" min="10" max="150" value="40"></label><label>Letra <span id="fv">36</span> <input id="font" type="range" min="22" max="80" value="36"></label></div><button id="prev">Anterior</button><button id="next">Siguiente</button><button id="play">Reproducir</button><button id="reset">Reiniciar</button><button id="mirror">Espejo</button><button id="hide">Ampliar</button><span id="status"></span></header><button id="show">Controles</button><div id="view"><div id="script"></div></div><script>
-var blocks=[["Introduction", "Hey guys, welcome back to CaTecnoFan!\n\nToday, I'm going to show you the latest progress on GTA VI running on PC, the new features of my launcher, the different engines available, and the improvements we've seen over the last few days.\n\nI'm also going to explain some important technical aspects that will help you get a better experience with the game.\n\nThere's a lot to cover, so let's get straight into it."], ["Xbox Build & Executable", "First, let's briefly explain how this works.\n\nThis build was originally packaged for the Xbox platform, not for Windows.\n\nUnpacking the Xbox build gives us access to the game files, but that alone doesn't make the game compatible with PC.\n\nThe executable and the compatibility engine are what allow the game to run in a Windows environment, translating Xbox-specific functions into something your PC can understand."], ["Game Files", "This is something you'll have to get on your own. We don't promote piracy on this channel. However, inside the launcher's ZIP file, there's a text file that you shouldn't read. DO NOT read it, because there's nothing inside it. I don't know if you understand what I mean. Don't read it. Wink."], ["Performance", "Okay, in this video, I'm mainly showing functionality, but you can also see some performance. And to give you an idea of the difference compared to a few days ago, here's a small comparison of how it runs now and how it ran just six days ago. The difference is brutal.\n\nAnyway, I'm sure you've seen many videos of the game running at 120 FPS in 4K, and I'm going to tell you something: don't try to play it with that goal in mind, because it's not realistic. Those who achieve those numbers have very powerful computers. In other words, those tests are not realistic benchmarks for the hardware most of us have.\n\nThe game itself is designed to run at 30 FPS, so trying to play it at 60 FPS is already not ideal. It doesn't even run at 60 FPS on PS5."], ["My Point of View", "My point of view is this: you're going to see countless engines of all kinds. There's one base code, and then different branches were created, which gave us many engines that have both good and bad things. Updates break things that were working, so it's a constant up and down.\n\nThat's why, for me, the engines I offer are the ones I consider playable. Vodka 7.5 was a significant step backward, which is why updating isn't always the best option. If you find an engine that's stable on your PC, stop going around in circles and enjoy it.\n\nHaving said that, I'm going to show you how the three main engines I offer work."], ["VODKA", "This engine is definitely the one that works best. It's stable, it has good graphical fidelity, and it doesn't have micro-stutters. On my computer, it's the one that works best.\n\nFirst, let's see what can be configured and my own configuration. In this case, I'm using it at 1440p, DLSS Quality, and Frame Generation x2.\n\nPerformance will depend 100% on the hardware you have. If I were you, I would still try all three. Every PC is different and can deliver different performance."], ["GIMMZY", "Gimmzy works very well too. Keep in mind that if you see any stuttering, it's because I'm recording my screen and I have the overlay enabled.\n\nMy recommendation is to close MSI Afterburner and RivaTuner Statistics Server so they don't interfere with Frame Generation.\n\nOn the other hand, it's very important that, whichever engine you use, you wait for the pipelines and shaders to finish compiling.\n\nWhat are they? Shaders are what the game displays or renders, and pipelines are the configurations or the order in which they should do it.\n\nLetting them finish directly affects performance. In the case of my launcher, once they're compiled, it reuses them, and you don't need to wait as long, although sometimes it does compile some new ones.\n\nA full compilation can take up to half an hour. In this video, it's sped up."], ["LARP", "Finally, I'll show you LARP. It's a reliable engine, and it works well. The stuttering you're seeing is caused by exactly the same thing: the overlay and screen recording.\n\nIn the case of LARP, I'm using it at 1080p. That's how it works best for me. You'll obviously be able to use it at 1440p too. In my case, while recording the screen, it wasn't playable. There was a lot of stuttering."], ["Conclusion", "To conclude, I'll repeat what I always try to preach: realistic results. Don't chase extreme things, because in my opinion, that's not the right approach in any area of gaming, and even less so with this game.\n\nImagine the point we've reached, where we're complaining about having GTA VI on PC because it stutters, when just one year ago this would have been impossible.\n\nThat shows that gaming is going through a unique and historic stage.\n\nThank you for your continued support. I hope this video helps you and clears things up a little.\n\nTake care."]];
-function $(id){return document.getElementById(id)}var i=0,run=false,mirror=false,pos=0,last=0,raf=0;var v=$('view');blocks.forEach(function(b,n){var o=document.createElement('option');o.value=n;o.textContent=(n+1)+' — '+b[0];$('block').appendChild(o)});function size(){v.style.height=Math.max(100,window.innerHeight-$('head').offsetHeight)+'px'}function stop(){run=false;cancelAnimationFrame(raf);$('play').textContent='Reproducir';last=0}function status(){$('status').textContent=(i+1)+' / '+blocks.length}function load(n){stop();i=Math.max(0,Math.min(blocks.length-1,n));$('block').value=i;$('script').textContent=blocks[i][1];v.scrollTop=0;pos=0;status();$('prev').disabled=i===0;$('next').disabled=i===blocks.length-1}function tick(t){if(!run)return;if(last)pos+=Math.min(t-last,80)*Number($('speed').value)/1000;last=t;v.scrollTop=pos;if(pos>=v.scrollHeight-v.clientHeight){stop();return}raf=requestAnimationFrame(tick)}function toggle(){if(run){stop();return}pos=v.scrollTop;last=0;run=true;$('play').textContent='Pausar';raf=requestAnimationFrame(tick)}$('play').onclick=toggle;$('reset').onclick=function(){load(i)};$('prev').onclick=function(){load(i-1)};$('next').onclick=function(){load(i+1)};$('block').onchange=function(){load(Number(this.value))};$('speed').oninput=function(){$('sv').textContent=this.value};$('font').oninput=function(){stop();$('fv').textContent=this.value;$('script').style.fontSize=this.value+'px'};$('mirror').onclick=function(){mirror=!mirror;$('script').style.transform=mirror?'scaleX(-1)':'none'};$('hide').onclick=function(){$('head').style.display='none';$('show').style.display='block';size()};$('show').onclick=function(){$('head').style.display='block';this.style.display='none';size()};v.addEventListener('touchstart',function(){if(run)stop()});window.addEventListener('resize',size);size();load(0);
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CaTecnoFan Teleprompter</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #171717;
+            padding: 10px;
+        }
+
+        select, button {
+            font-size: 17px;
+            color: white;
+            background: #333;
+            border: 1px solid #666;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 3px;
+        }
+
+        select {
+            width: 98%;
+        }
+
+        label {
+            display: inline-block;
+            margin: 6px 12px;
+        }
+
+        input {
+            vertical-align: middle;
+            width: 130px;
+        }
+
+        #view {
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #script {
+            white-space: pre-wrap;
+            text-align: center;
+            font-size: 36px;
+            line-height: 1.6;
+            padding: 30px 8% 60vh;
+        }
+
+        #play {
+            background: #fff;
+            color: #000;
+            font-weight: bold;
+        }
+
+        #status {
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        #show {
+            position: fixed;
+            top: 5px;
+            right: 5px;
+            display: none;
+            opacity: .7;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header id="head">
+
+        <select id="block"></select>
+
+        <div>
+            <label>
+                Velocidad <span id="sv">40</span>
+                <input id="speed" type="range"
+                       min="10" max="150" value="40">
+            </label>
+
+            <label>
+                Letra <span id="fv">36</span>
+                <input id="font" type="range"
+                       min="22" max="80" value="36">
+            </label>
+        </div>
+
+        <button id="prev">Anterior</button>
+        <button id="next">Siguiente</button>
+        <button id="play">Reproducir</button>
+        <button id="reset">Reiniciar</button>
+        <button id="mirror">Espejo</button>
+        <button id="hide">Ampliar</button>
+
+        <span id="status"></span>
+
+    </header>
+
+    <button id="show">Controles</button>
+
+    <div id="view">
+        <div id="script"></div>
+    </div>
+
+    <script>
+
+        var blocks = [
+
+            // BLOQUE 1 — INTRODUCTION
+
+            ['Introduction', `Hey guys, welcome back to CaTecnoFan!
+
+Today, I'm going to show you the latest progress on GTA VI running on PC, the new features of my launcher, the different engines available, and the improvements we've seen over the last few days.
+
+I'm also going to explain some important technical aspects that will help you get a better experience with the game.
+
+There's a lot to cover, so let's get straight into it.`],
+
+
+            // BLOQUE 2 — XBOX BUILD & EXECUTABLE
+
+            ['Xbox Build & Executable', `First, let's briefly explain how this works.
+
+This build was originally packaged for the Xbox platform, not for Windows.
+
+Unpacking the Xbox build gives us access to the game files, but that alone doesn't make the game compatible with PC.
+
+The executable and the compatibility engine are what allow the game to run in a Windows environment, translating Xbox-specific functions into something your PC can understand.`],
+
+
+            // BLOQUE 3 — GAME FILES
+
+            ['Game Files', `This is something you'll have to get on your own, because we don't promote piracy on this channel.
+
+However, inside the launcher's ZIP file, there's a text file that you shouldn't read.
+
+DO NOT read it, because there's nothing inside it.
+
+I don't know if you understand what I mean. Don't read it, wink.`],
+
+
+            // BLOQUE 4 — FUNCTIONALITY AND PERFORMANCE
+
+            ['Functionality and Performance', `Okay, in this video, I'm mainly showing functionality, but you can also see some performance, and to give you an idea of the difference compared to a few days ago, here's a small comparison of how it runs now and how it ran just six days ago. The difference is brutal.
+
+Anyway, I'm sure you've seen many videos of the game running at 120 FPS, at 4K, and I'm going to tell you something: don't try to play it with that goal in mind, because it's not realistic.
+
+Those who achieve those numbers have very powerful computers. In other words, those tests are not realistic benchmarks for the hardware most of us have.
+
+The game itself is designed to run at 30 FPS, so trying to play it at 60 FPS is already not ideal. It doesn't even run at 60 FPS on PS5.`],
+
+
+            // BLOQUE 5 — MY POINT OF VIEW
+
+            ['My Point of View', `My point of view is this: you're going to see countless engines of all kinds. There's one base code, and then different branches were created, which gave us a huge number of engines that have both good and bad things.
+
+Updates break things that were working, so it's a constant up and down. That's why, for me, the engines I offer are the ones I consider playable.
+
+The case of Vodka 7.5 was a significant step backward, which is why updating isn't always the best option. If you find an engine that's stable on your PC, stop going around in circles and enjoy it.
+
+Having said that, I'm going to show you how the three main engines I offer work.`],
+
+
+            // BLOQUE 6 — VODKA
+
+            ['VODKA', `This engine is definitely the one that works best. It's stable, it has good graphical fidelity, and it doesn't have micro-stutters. On my computer, it's the one that works best.
+
+First, let's take a look at what can be configured and at my own configuration. In this case, I'm using it at 1440p, DLSS Quality, and Frame Generation x2.
+
+Performance will depend 100% on the hardware you have.
+
+If I were you, I would still try all three. Every PC is different and can deliver different performance.`],
+
+
+            // BLOQUE 7 — GIMMZY
+
+            ['GIMMZY', `Gimmzy works very well too. Keep in mind that if you see any stuttering, it's because I'm recording my screen and I have the overlay enabled.
+
+My recommendation is to close MSI Afterburner and RivaTuner Statistics Server so they don't interfere with Frame Generation.
+
+On the other hand, it's very important that, whichever engine you use, you wait for the pipelines and shaders to finish compiling.
+
+What are they? Shaders are what the game displays or renders, and pipelines are the configurations or the order in which they should do it.
+
+Letting them finish directly affects performance. In the case of my launcher, once they're compiled, it reuses them, and you don't need to wait as long, although sometimes it does compile some new ones.
+
+A full compilation can take up to half an hour. In this video, it's sped up.`],
+
+
+            // BLOQUE 8 — LARP
+
+            ['LARP', `Finally, I'll show you LARP. It's a reliable engine, it works well, and the stuttering you're seeing is caused by exactly the same thing, the overlay and screen recording.
+
+In the case of LARP, I'm using it at 1080p, which is how it works best for me. You'll obviously be able to use it at 1440p too. At home, while recording my screen, it wasn't playable, it had a lot of stuttering.
+
+To conclude, I'll repeat what I always try to preach, which is realistic results, not chasing extreme things, because in my opinion, that's not the right approach in any area of gaming, and much less with this game.
+
+Imagine the point we've reached, where we're complaining about having GTA VI on PC because it stutters, when just one year ago this would have been impossible.
+
+That shows that gaming is going through a unique and historic stage.
+
+Thank you for your continued support. I hope I can be helpful with this video and clear things up a little.
+
+Best regards.`]
+
+        ];
+
+
+        // FUNCIONAMIENTO DEL TELEPROMPTER
+
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        var i = 0;
+        var run = false;
+        var mirror = false;
+        var pos = 0;
+        var last = 0;
+        var raf = 0;
+        var v = $('view');
+
+
+        // CARGAR SELECTOR DE BLOQUES
+
+        blocks.forEach(function (b, n) {
+            var o = document.createElement('option');
+
+            o.value = n;
+            o.textContent = (n + 1) + ' — ' + b[0];
+
+            $('block').appendChild(o);
+        });
+
+
+        // AJUSTAR TAMAÑO DE PANTALLA
+
+        function size() {
+            v.style.height = Math.max(
+                100,
+                window.innerHeight - $('head').offsetHeight
+            ) + 'px';
+        }
+
+
+        // DETENER DESPLAZAMIENTO
+
+        function stop() {
+            run = false;
+            cancelAnimationFrame(raf);
+            $('play').textContent = 'Reproducir';
+            last = 0;
+        }
+
+
+        // MOSTRAR BLOQUE ACTUAL
+
+        function status() {
+            $('status').textContent =
+                (i + 1) + ' / ' + blocks.length;
+        }
+
+
+        // CARGAR BLOQUE
+
+        function load(n) {
+            stop();
+
+            i = Math.max(
+                0,
+                Math.min(blocks.length - 1, n)
+            );
+
+            $('block').value = i;
+            $('script').textContent = blocks[i][1];
+
+            v.scrollTop = 0;
+            pos = 0;
+
+            status();
+
+            $('prev').disabled = i === 0;
+            $('next').disabled = i === blocks.length - 1;
+        }
+
+
+        // DESPLAZAMIENTO AUTOMÁTICO
+
+        function tick(t) {
+            if (!run) return;
+
+            if (last) {
+                pos += Math.min(t - last, 80)
+                    * Number($('speed').value) / 1000;
+            }
+
+            last = t;
+            v.scrollTop = pos;
+
+            if (pos >= v.scrollHeight - v.clientHeight) {
+                stop();
+                return;
+            }
+
+            raf = requestAnimationFrame(tick);
+        }
+
+
+        // REPRODUCIR Y PAUSAR
+
+        function toggle() {
+            if (run) {
+                stop();
+                return;
+            }
+
+            pos = v.scrollTop;
+            last = 0;
+            run = true;
+
+            $('play').textContent = 'Pausar';
+
+            raf = requestAnimationFrame(tick);
+        }
+
+
+        // CONTROLES
+
+        $('play').onclick = toggle;
+
+        $('reset').onclick = function () {
+            load(i);
+        };
+
+        $('prev').onclick = function () {
+            load(i - 1);
+        };
+
+        $('next').onclick = function () {
+            load(i + 1);
+        };
+
+        $('block').onchange = function () {
+            load(Number(this.value));
+        };
+
+
+        // VELOCIDAD
+
+        $('speed').oninput = function () {
+            $('sv').textContent = this.value;
+        };
+
+
+        // TAMAÑO DE LETRA
+
+        $('font').oninput = function () {
+            stop();
+
+            $('fv').textContent = this.value;
+            $('script').style.fontSize = this.value + 'px';
+        };
+
+
+        // MODO ESPEJO
+
+        $('mirror').onclick = function () {
+            mirror = !mirror;
+
+            $('script').style.transform =
+                mirror ? 'scaleX(-1)' : 'none';
+        };
+
+
+        // OCULTAR CONTROLES
+
+        $('hide').onclick = function () {
+            $('head').style.display = 'none';
+            $('show').style.display = 'block';
+
+            size();
+        };
+
+
+        // MOSTRAR CONTROLES
+
+        $('show').onclick = function () {
+            $('head').style.display = 'block';
+            this.style.display = 'none';
+
+            size();
+        };
+
+
+        // PAUSAR AL TOCAR LA PANTALLA
+
+        v.addEventListener('touchstart', function () {
+            if (run) stop();
+        });
+
+
+        // INICIALIZACIÓN
+
+        window.addEventListener('resize', size);
+
+        size();
+        load(0);
+
+    </script>
+
+</body>
+</html>
