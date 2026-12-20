@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="icon" type="image/png" href="iconodef.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Términos y condiciones | CaTecnoFan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="login.css">
+    <style>
+        :root { --cian-neon: #00e5ff; --magenta-neon: #ff00ff; --amarillo-neon: #ffff00; }
+        html { overflow-y: scroll; }
+        body {
+            background-color: #080808; color: #ffffff;
+            font-family: 'Arial Black', Gadget, sans-serif;
+            margin: 0; padding: 0;
+            background-image: linear-gradient(rgba(0,0,0,0.96), rgba(0,0,0,0.96)), url('banner.png');
+            background-attachment: fixed; background-size: cover; background-position: center;
+        }
+        header { width: 100%; background-color: #000; text-align: center; overflow: hidden; }
+        .banner-img { width: 100%; height: auto; display: block; margin: 0 auto; }
+        .linea-magenta { width: 100%; height: 5px; background-color: var(--magenta-neon); box-shadow: 0px 0px 25px var(--magenta-neon); }
+        .container {
+            max-width: 1000px; margin: -80px auto 50px auto;
+            background-color: rgba(10,10,10,0.98); border-radius: 20px;
+            border: 1px solid #333; box-shadow: 0px 0px 60px rgba(0,0,0,1);
+            position: relative; z-index: 10; overflow: hidden;
+        }
+        nav { background-color: #1a1a1a; border-bottom: 2px solid var(--cian-neon); }
+        nav ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; }
+        nav li { position: relative; flex: 1; min-width: 150px; border-right: 1px solid #333; }
+        nav li:last-child { border-right: none; }
+        nav a { color: white; text-decoration: none; text-transform: uppercase; font-size: 0.8em; padding: 18px 10px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+        nav a i { color: var(--cian-neon); font-size: 1.2em; }
+        .dropdown-content { display: none; position: absolute; background-color: #111; min-width: 220px; border: 1px solid var(--cian-neon); top: 100%; left: 0; z-index: 2000; }
+        .dropdown:hover .dropdown-content { display: block; }
+        .dropdown-content a { justify-content: flex-start; padding: 15px; border-bottom: 1px solid #222; }
+        .legal { padding: 36px 40px 48px; }
+        .legal h1 { margin: 0 0 8px; text-transform: uppercase; font-size: 1.5rem; }
+        .legal .legal-fecha { font-family: sans-serif; font-weight: normal; color: #888; font-size: 0.85rem; margin: 0 0 24px; }
+        .legal h2 { color: var(--cian-neon); font-size: 1rem; text-transform: uppercase; margin: 28px 0 10px; }
+        .legal p, .legal li { font-family: sans-serif; font-weight: normal; color: #ddd; font-size: 0.95rem; line-height: 1.6; }
+        .legal ul { padding-left: 20px; }
+        .legal a { color: var(--cian-neon); }
+        footer { text-align: center; padding: 60px; color: #555; font-family: sans-serif; font-size: 0.9em; }
+        footer a { color: #8ad8e6; text-decoration: none; }
+        .pie-legal { margin-top: 10px; line-height: 1.7; color: #777; font-size: 0.85em; }
+        @media (max-width: 768px) { .legal { padding: 28px 18px 36px; } }
+    </style>
+</head>
+<body>
+<header>
+    <div id="login-container"></div>
+    <img src="banner.png" alt="CaTecnoFan Banner" class="banner-img">
+    <div class="linea-magenta"></div>
+</header>
+<div class="container">
+    <nav>
+        <ul>
+            <li><a href="index.html"><i class="fas fa-home"></i> INICIO</a></li>
+            <li class="dropdown">
+                <a href="#"><i class="fas fa-download"></i> DESCARGAS ▼</a>
+                <div class="dropdown-content">
+                    <a href="emuladores.html"><i class="fas fa-gamepad"></i> EMULADORES</a>
+                    <a href="utilidades.html"><i class="fas fa-tools"></i> UTILIDADES</a>
+                    <a href="launcher.html"><i class="fas fa-rocket"></i> LAUNCHER</a>
+                    <a href="downloader.html"><i class="fas fa-rocket"></i> DOWNLOADER</a>
+                    <a href="exclusivos.html"><i class="fas fa-lock"></i> EXCLUSIVOS</a>
+                </div>
+            </li>
+            <li><a href="contacto.html"><i class="fas fa-envelope"></i> CONTACTO</a></li>
+        </ul>
+    </nav>
+    <article class="legal">
+        <h1>Términos y condiciones</h1>
+        <p class="legal-fecha">Vigentes desde el 19 de diciembre de 2026.</p>
+
+        <h2>1. Quién vende</h2>
+        <p>El sitio CaTecnoFan (catecnofan.com), con domicilio en Rosario, Argentina, es operado por Francisco, CUIT 20-37299751-7. El correo de contacto y de la cuenta de cobro es <a href="mailto:franciscoponzone93@gmail.com">franciscoponzone93@gmail.com</a>.</p>
+
+        <h2>2. Qué se compra</h2>
+        <p>En la sección de descargas exclusivas se vende software digital para juegos. El acceso es un pago único de 6 USD. Ese pago habilita, de forma permanente, las descargas actuales y las que se agreguen después en ese mismo sector, para la cuenta con la que se realizó el pago.</p>
+
+        <h2>3. Cuenta y pago</h2>
+        <p>Para comprar hay que iniciar sesión. El pago se realiza con los medios publicados en la página de exclusivos. Al confirmarse el cobro, el desbloqueo es automático: las tarjetas de esa cuenta pasan a mostrar los enlaces de descarga, sin un paso manual extra.</p>
+
+        <h2>4. Entrega</h2>
+        <p>El producto es digital. No hay envío físico. La entrega consiste en habilitar los enlaces de descarga en la misma cuenta. El detalle está en la <a href="entrega.html">política de entrega</a>.</p>
+
+        <h2>5. Uso del software</h2>
+        <p>El acceso queda vinculado a la cuenta que pagó. No está permitido revender, republicar ni compartir de forma pública los enlaces de descarga. El comprador es responsable de contar con el espacio en disco y el equipo necesarios para usar el software.</p>
+
+        <h2>6. Reembolsos</h2>
+        <p>Si el pago se confirma y el acceso no se desbloquea, o si el software no se puede obtener por un fallo del servicio, corresponde el reembolso directo del pago. Las condiciones están en la <a href="reembolsos.html">política de reembolso</a>.</p>
+
+        <h2>7. Soporte</h2>
+        <p>Consultas de pago, desbloqueo o descarga: <a href="mailto:franciscoponzone93@gmail.com">franciscoponzone93@gmail.com</a> o el formulario de <a href="contacto.html">contacto</a>.</p>
+
+        <h2>8. Cambios</h2>
+        <p>Estos términos pueden actualizarse. La versión vigente es la publicada en esta página. El uso de la compra implica la aceptación de estos términos, de la política de entrega y de la política de reembolso.</p>
+    </article>
+</div>
+<footer>
+    CaTecnoFan &copy; 2026 - Rosario, Argentina<br>
+    Hardware, Juegos y Tecnología para el Gamer Real
+    <div class="pie-legal">
+        Titular: Francisco · CUIT 20-37299751-7<br>
+        Correo: <a href="mailto:franciscoponzone93@gmail.com">franciscoponzone93@gmail.com</a><br>
+        <a href="terminos.html">Términos y condiciones</a> ·
+        <a href="reembolsos.html">Política de reembolso</a> ·
+        <a href="entrega.html">Política de entrega</a> ·
+        <a href="contacto.html">Contacto</a>
+    </div>
+</footer>
+<script type="module" src="login.js"></script>
+</body>
+</html>
