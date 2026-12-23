@@ -430,7 +430,7 @@ fetchGlobalStats();
                             </span>
                             <span class="btn-uala-powered">Powered by Ualá Bis</span>
                         </button>
-                        <button class="btn-gumroad" id="btn-gumroad" type="button">
+                        <button class="btn-gumroad" id="btn-gumroad" type="button" hidden>
                             <span class="btn-gr-es">Pagar 6 USD · Internacional</span>
                             <span class="pay-brands" aria-hidden="true">
                                 <img src="pay-apple.png" alt="" height="18" decoding="async">
@@ -619,17 +619,18 @@ function mantenerPaypalOculto() {
     if (paypal) paypal.hidden = true;
 }
 
+function mantenerGumroadOculto() {
+    const gumroad = document.getElementById("btn-gumroad");
+    if (gumroad) gumroad.hidden = true;
+}
+
 function mostrarBotonesCobro() {
     const uala = document.getElementById("btn-uala");
     if (uala) {
         uala.disabled = false;
         uala.hidden = false;
     }
-    const gumroad = document.getElementById("btn-gumroad");
-    if (gumroad) {
-        gumroad.disabled = false;
-        gumroad.hidden = false;
-    }
+    mantenerGumroadOculto();
     mantenerPaypalOculto();
 }
 
@@ -768,6 +769,7 @@ function restaurarBotonesPago() {
         paypal.disabled = false;
         paypal.textContent = "Pagar con PayPal";
     }
+    mantenerGumroadOculto();
     mantenerPaypalOculto();
 }
 
