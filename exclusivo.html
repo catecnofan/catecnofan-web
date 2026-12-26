@@ -861,10 +861,62 @@ function guardarVueltaPaypal() {
     return { vuelta, ordenPaypal };
 }
 
+let pollDesbloqueoId = 0;
+
+function detenerEsperaDesbloqueo() {
+    pollDesbloqueoId += 1;
+}
+
+function marcarCuentaPagada(archivos) {
+    detenerEsperaDesbloqueo();
+    sessionStorage.removeItem("ctf_paypal_orden");
+    sessionStorage.removeItem("ctf_pago");
+    botonesPago().forEach((boton) => { boton.hidden = true; });
+    mostrarCajaPago(true);
+    pintarTarjetas(archivos || [], true);
+}
+
+async function esperarDesbloqueoAutomatico(user) {
+    if (!user) return;
+    const id = ++pollDesbloqueoId;
+    const uid = user.uid;
+    while (id === pollDesbloqueoId && usuarioActual && usuarioActual.uid === uid) {
+        if (document.visibilityState === "hidden") {
+            await new Promise((resolver) => setTimeout(resolver, 1000));
+            continue;
+        }
+        await new Promise((resolver) => setTimeout(resolver, 3000));
+        if (id !== pollDesbloqueoId || !usuarioActual || usuarioActual.uid !== uid) return;
+        if (document.visibilityState === "hidden") continue;
+        try {
+            const data = await leerEstado(usuarioActual);
+            if (id !== pollDesbloqueoId || !usuarioActual || usuarioActual.uid !== uid) return;
+            if (data.pagado) {
+                marcarCuentaPagada(data.archivos);
+                return;
+            }
+        } catch (_) {
+            /* Sigue preguntando mientras la cuenta no esté paga. */
+        }
+    }
+}
+
+async function revisarDesbloqueoAhora() {
+    if (!usuarioActual) return;
+    if (document.getElementById("caja-pagado") && !document.getElementById("caja-pagado").hidden) return;
+    try {
+        const data = await leerEstado(usuarioActual);
+        if (data.pagado) marcarCuentaPagada(data.archivos);
+    } catch (_) {
+        /* La próxima consulta lo vuelve a intentar. */
+    }
+}
+
 async function alEntrar(user) {
     usuarioActual = user;
     const { vuelta, ordenPaypal } = guardarVueltaPaypal();
     if (!user) {
+        detenerEsperaDesbloqueo();
         pollGumroadId += 1;
         pollGumroadActivo = false;
         popupGumroad = null;
@@ -913,11 +965,7 @@ async function alEntrar(user) {
             }
         }
         if (data.pagado) {
-            sessionStorage.removeItem("ctf_paypal_orden");
-            sessionStorage.removeItem("ctf_pago");
-            botonesPago().forEach((boton) => { boton.hidden = true; });
-            mostrarCajaPago(true);
-            pintarTarjetas(data.archivos || [], true);
+            marcarCuentaPagada(data.archivos);
             return;
         }
         mostrarCajaPago(false);
@@ -929,10 +977,12 @@ async function alEntrar(user) {
             mostrarEstado("Esta cuenta todavía no pagó. Las descargas están bloqueadas.", false);
         }
         mostrarBotonesCobro();
+        esperarDesbloqueoAutomatico(user);
     } catch (err) {
         mostrarCajaPago(false);
         mostrarBotonesCobro();
         mostrarEstado(err.message, false);
+        esperarDesbloqueoAutomatico(user);
     }
 }
 
@@ -1159,6 +1209,11 @@ async function abrirGumroad(boton) {
 window.addEventListener("pageshow", () => {
     if (pollGumroadActivo) return;
     restaurarBotonesPago();
+    revisarDesbloqueoAhora();
+});
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") revisarDesbloqueoAhora();
 });
 
 function emailPareceValido(email) {
