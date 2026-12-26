@@ -612,8 +612,7 @@ fetchGlobalStats();
 <div class="ex-modal" id="modal-internacional" hidden>
     <div class="ex-modal-caja" role="dialog" aria-modal="true" aria-labelledby="modal-internacional-titulo">
         <h2 id="modal-internacional-titulo">Pago internacional</h2>
-        <p>Te enviaremos la información a tu casilla de correo.</p>
-        <p class="ex-modal-aviso">Poné el mismo mail con el que te registraste acá.</p>
+        <p>Te enviaremos la información al mail que pongas a continuación.</p>
         <form id="form-internacional" novalidate>
             <label for="internacional-email">Mail</label>
             <input id="internacional-email" type="email" autocomplete="email" required>
@@ -1155,7 +1154,7 @@ function abrirModalInternacional() {
         return;
     }
     const campo = document.getElementById("internacional-email");
-    campo.value = usuarioActual.email || "";
+    campo.value = "";
     mensajeInternacional("");
     const modal = document.getElementById("modal-internacional");
     modal.hidden = false;
@@ -1187,11 +1186,6 @@ document.getElementById("form-internacional").addEventListener("submit", async (
     const email = document.getElementById("internacional-email").value.trim();
     if (!emailPareceValido(email)) {
         mensajeInternacional("Escribí un mail válido.", true);
-        return;
-    }
-    const cuenta = String(usuarioActual.email || "").trim().toLowerCase();
-    if (email.toLowerCase() !== cuenta) {
-        mensajeInternacional("Poné el mismo mail con el que te registraste acá.", true);
         return;
     }
     const aceptar = document.getElementById("btn-internacional-aceptar");
