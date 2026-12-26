@@ -1243,8 +1243,13 @@ function abrirModalRegistroInternacional() {
     document.getElementById("reg-int-username").focus();
 }
 
+function usuarioSesion() {
+    if (!usuarioActual && auth.currentUser) usuarioActual = auth.currentUser;
+    return usuarioActual;
+}
+
 function abrirModalInternacional() {
-    if (!usuarioActual) {
+    if (!usuarioSesion()) {
         abrirModalRegistroInternacional();
         return;
     }
@@ -1324,7 +1329,8 @@ document.getElementById("modal-internacional").addEventListener("click", (evento
 });
 document.getElementById("form-internacional").addEventListener("submit", async (evento) => {
     evento.preventDefault();
-    if (!usuarioActual) {
+    const user = usuarioSesion();
+    if (!user) {
         cerrarModalInternacional();
         mostrarEstado("Iniciá sesión para continuar", false);
         return;
@@ -1336,7 +1342,7 @@ document.getElementById("form-internacional").addEventListener("submit", async (
     }
     mostrarCargaInternacional();
     try {
-        const token = await usuarioActual.getIdToken();
+        const token = await user.getIdToken();
         const res = await fetch(`${API}/api/exclusivo-internacional`, {
             method: "POST",
             headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
