@@ -609,6 +609,25 @@ fetchGlobalStats();
 
 </div>
 
+<div class="ex-modal" id="modal-registro-internacional" hidden>
+    <div class="ex-modal-caja" role="dialog" aria-modal="true" aria-labelledby="modal-registro-internacional-titulo">
+        <h2 id="modal-registro-internacional-titulo">Crear cuenta</h2>
+        <form id="form-registro-internacional" novalidate>
+            <label for="reg-int-username">Nombre de usuario</label>
+            <input id="reg-int-username" type="text" maxlength="20" autocomplete="username" required>
+            <label for="reg-int-email">Email</label>
+            <input id="reg-int-email" type="email" autocomplete="email" required>
+            <label for="reg-int-password">Contraseña</label>
+            <input id="reg-int-password" type="password" autocomplete="new-password" required>
+            <p class="ex-modal-msg" id="registro-internacional-msg"></p>
+            <div class="ex-modal-acciones">
+                <button class="ex-modal-cancelar" id="btn-registro-internacional-cancelar" type="button">Cancelar</button>
+                <button class="ex-modal-aceptar" id="btn-registro-internacional-aceptar" type="submit">Crear cuenta</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="ex-modal" id="modal-internacional" hidden>
     <div class="ex-modal-caja" role="dialog" aria-modal="true" aria-labelledby="modal-internacional-titulo">
         <h2 id="modal-internacional-titulo">Pago internacional</h2>
@@ -645,8 +664,8 @@ fetchGlobalStats();
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBSCwLvlIi75UodLbqtDK2HUiagmydoL8w",
@@ -1124,8 +1143,7 @@ function cerrarModalInternacional() {
     document.getElementById("btn-internacional-aceptar").disabled = false;
 }
 
-function ajustarModalInternacional() {
-    const modal = document.getElementById("modal-internacional");
+function ajustarModal(modal) {
     const vista = window.visualViewport;
     if (!vista) {
         modal.style.left = "0";
@@ -1142,15 +1160,35 @@ function ajustarModalInternacional() {
     modal.style.bottom = "auto";
 }
 
+function ajustarModalInternacional() {
+    ajustarModal(document.getElementById("modal-internacional"));
+    ajustarModal(document.getElementById("modal-registro-internacional"));
+}
+
+function mensajeRegistroInternacional(texto, error) {
+    const caja = document.getElementById("registro-internacional-msg");
+    caja.textContent = texto || "";
+    caja.classList.toggle("error", Boolean(error));
+}
+
+function cerrarModalRegistroInternacional() {
+    const modal = document.getElementById("modal-registro-internacional");
+    modal.hidden = true;
+    mensajeRegistroInternacional("");
+    document.getElementById("btn-registro-internacional-aceptar").disabled = false;
+}
+
+function abrirModalRegistroInternacional() {
+    mensajeRegistroInternacional("");
+    const modal = document.getElementById("modal-registro-internacional");
+    modal.hidden = false;
+    ajustarModal(modal);
+    document.getElementById("reg-int-username").focus();
+}
+
 function abrirModalInternacional() {
     if (!usuarioActual) {
-        document.getElementById("hint-registro").hidden = false;
-        mostrarEstado("Iniciá sesión para continuar", false);
-        const email = document.getElementById("login-email");
-        if (email) {
-            email.focus();
-            email.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
+        abrirModalRegistroInternacional();
         return;
     }
     const campo = document.getElementById("internacional-email");
@@ -1167,6 +1205,51 @@ if (window.visualViewport) {
     window.visualViewport.addEventListener("scroll", ajustarModalInternacional);
 }
 
+document.getElementById("btn-registro-internacional-cancelar").addEventListener("click", () => {
+    cerrarModalRegistroInternacional();
+});
+document.getElementById("modal-registro-internacional").addEventListener("click", (evento) => {
+    if (evento.target.id === "modal-registro-internacional") cerrarModalRegistroInternacional();
+});
+document.getElementById("form-registro-internacional").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const username = document.getElementById("reg-int-username").value.trim();
+    const email = document.getElementById("reg-int-email").value.trim();
+    const password = document.getElementById("reg-int-password").value;
+    const aceptar = document.getElementById("btn-registro-internacional-aceptar");
+    if (!username) {
+        mensajeRegistroInternacional("Por favor ingresá un nombre de usuario.", true);
+        return;
+    }
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+        mensajeRegistroInternacional("El usuario solo puede tener letras, números y guiones bajos (3-20 caracteres).", true);
+        return;
+    }
+    if (!email || !password) {
+        mensajeRegistroInternacional("Completá todos los campos.", true);
+        return;
+    }
+    aceptar.disabled = true;
+    mensajeRegistroInternacional("Creando cuenta…");
+    try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await setDoc(doc(db, "usuarios", cred.user.uid), {
+            username,
+            email,
+            creadoEn: new Date().toISOString()
+        });
+        usuarioActual = cred.user;
+        cerrarModalRegistroInternacional();
+        abrirModalInternacional();
+    } catch (e) {
+        let msg = "Error al crear la cuenta.";
+        if (e.code === "auth/email-already-in-use") msg = "Ese email ya está registrado.";
+        else if (e.code === "auth/weak-password") msg = "La contraseña es muy débil (mínimo 6 caracteres).";
+        else if (e.code === "auth/invalid-email") msg = "El email no es válido.";
+        mensajeRegistroInternacional(msg, true);
+        aceptar.disabled = false;
+    }
+});
 document.getElementById("btn-internacional").addEventListener("click", () => {
     abrirModalInternacional();
 });
