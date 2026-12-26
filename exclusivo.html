@@ -508,6 +508,28 @@ fetchGlobalStats();
             .ex-modal-cancelar { background: #2a2a2a; color: #fff; }
             .ex-modal-aceptar { background: var(--cian-neon); color: #041820; }
             .ex-modal-aceptar:disabled { opacity: 0.55; cursor: default; }
+            .ex-modal-carga {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                padding: 18px 8px 10px;
+                text-align: center;
+            }
+            .ex-modal-carga[hidden],
+            .ex-modal-exito[hidden],
+            #internacional-formulario[hidden] { display: none !important; }
+            .ex-modal-carga i {
+                font-size: 1.8rem;
+                color: var(--cian-neon);
+            }
+            .ex-modal-carga p {
+                margin: 0;
+                color: #fff;
+            }
+            .ex-modal-exito h2 { color: var(--verde-term); }
+            .ex-modal-exito p { margin-bottom: 16px; }
             .ex-sesion { margin-top: 14px; width: 100%; box-sizing: border-box; background: #151a1e; border-radius: 10px; padding: 14px 16px; text-align: center; }
             .ex-estado { margin: 0; font-family: sans-serif; font-weight: 700; color: var(--cian-neon); font-size: 0.95rem; }
             .ex-sesion-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #cfcfcf; font-size: 0.82rem; }
@@ -630,17 +652,30 @@ fetchGlobalStats();
 
 <div class="ex-modal" id="modal-internacional" hidden>
     <div class="ex-modal-caja" role="dialog" aria-modal="true" aria-labelledby="modal-internacional-titulo">
-        <h2 id="modal-internacional-titulo">Pago internacional</h2>
-        <p>Te enviaremos la información al mail que pongas a continuación.</p>
-        <form id="form-internacional" novalidate>
-            <label for="internacional-email">Mail</label>
-            <input id="internacional-email" type="email" autocomplete="email" required>
-            <p class="ex-modal-msg" id="internacional-msg"></p>
+        <div id="internacional-formulario">
+            <h2 id="modal-internacional-titulo">Pago internacional</h2>
+            <p>Te enviaremos la información al mail que pongas a continuación.</p>
+            <form id="form-internacional" novalidate>
+                <label for="internacional-email">Mail</label>
+                <input id="internacional-email" type="email" autocomplete="email" required>
+                <p class="ex-modal-msg" id="internacional-msg"></p>
+                <div class="ex-modal-acciones">
+                    <button class="ex-modal-cancelar" id="btn-internacional-cancelar" type="button">Cancelar</button>
+                    <button class="ex-modal-aceptar" id="btn-internacional-aceptar" type="submit">Aceptar</button>
+                </div>
+            </form>
+        </div>
+        <div class="ex-modal-carga" id="internacional-carga" hidden>
+            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+            <p>Enviando…</p>
+        </div>
+        <div class="ex-modal-exito" id="internacional-exito" hidden>
+            <h2 id="modal-internacional-exito-titulo">Envio exitoso!</h2>
+            <p>Ya enviamos la informacion, si no estan en bandeja de entrada, revisa spam y no deseado!</p>
             <div class="ex-modal-acciones">
-                <button class="ex-modal-cancelar" id="btn-internacional-cancelar" type="button">Cancelar</button>
-                <button class="ex-modal-aceptar" id="btn-internacional-aceptar" type="submit">Aceptar</button>
+                <button class="ex-modal-aceptar" id="btn-internacional-cerrar" type="button">Cerrar</button>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 
@@ -1136,11 +1171,33 @@ function mensajeInternacional(texto, error) {
     caja.classList.toggle("error", Boolean(error));
 }
 
+function mostrarFormularioInternacional() {
+    document.getElementById("internacional-formulario").hidden = false;
+    document.getElementById("internacional-carga").hidden = true;
+    document.getElementById("internacional-exito").hidden = true;
+    document.getElementById("btn-internacional-aceptar").disabled = false;
+    document.getElementById("btn-internacional-cancelar").disabled = false;
+}
+
+function mostrarCargaInternacional() {
+    document.getElementById("internacional-formulario").hidden = true;
+    document.getElementById("internacional-carga").hidden = false;
+    document.getElementById("internacional-exito").hidden = true;
+    document.getElementById("btn-internacional-aceptar").disabled = true;
+    document.getElementById("btn-internacional-cancelar").disabled = true;
+}
+
+function mostrarExitoInternacional() {
+    document.getElementById("internacional-formulario").hidden = true;
+    document.getElementById("internacional-carga").hidden = true;
+    document.getElementById("internacional-exito").hidden = false;
+}
+
 function cerrarModalInternacional() {
     const modal = document.getElementById("modal-internacional");
     modal.hidden = true;
     mensajeInternacional("");
-    document.getElementById("btn-internacional-aceptar").disabled = false;
+    mostrarFormularioInternacional();
 }
 
 function ajustarModal(modal) {
@@ -1194,6 +1251,7 @@ function abrirModalInternacional() {
     const campo = document.getElementById("internacional-email");
     campo.value = "";
     mensajeInternacional("");
+    mostrarFormularioInternacional();
     const modal = document.getElementById("modal-internacional");
     modal.hidden = false;
     ajustarModalInternacional();
@@ -1256,8 +1314,13 @@ document.getElementById("btn-internacional").addEventListener("click", () => {
 document.getElementById("btn-internacional-cancelar").addEventListener("click", () => {
     cerrarModalInternacional();
 });
+document.getElementById("btn-internacional-cerrar").addEventListener("click", () => {
+    cerrarModalInternacional();
+});
 document.getElementById("modal-internacional").addEventListener("click", (evento) => {
-    if (evento.target.id === "modal-internacional") cerrarModalInternacional();
+    if (evento.target.id !== "modal-internacional") return;
+    if (!document.getElementById("internacional-carga").hidden) return;
+    cerrarModalInternacional();
 });
 document.getElementById("form-internacional").addEventListener("submit", async (evento) => {
     evento.preventDefault();
@@ -1271,9 +1334,7 @@ document.getElementById("form-internacional").addEventListener("submit", async (
         mensajeInternacional("Escribí un mail válido.", true);
         return;
     }
-    const aceptar = document.getElementById("btn-internacional-aceptar");
-    aceptar.disabled = true;
-    mensajeInternacional("Enviando…");
+    mostrarCargaInternacional();
     try {
         const token = await usuarioActual.getIdToken();
         const res = await fetch(`${API}/api/exclusivo-internacional`, {
@@ -1283,11 +1344,11 @@ document.getElementById("form-internacional").addEventListener("submit", async (
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "No se pudo enviar el mail");
-        mensajeInternacional("Listo. Te mandamos la información a ese mail.");
+        mostrarExitoInternacional();
         mostrarEstado("Te mandamos la información para el pago internacional.", true);
     } catch (err) {
+        mostrarFormularioInternacional();
         mensajeInternacional(err.message, true);
-        aceptar.disabled = false;
     }
 });
 
