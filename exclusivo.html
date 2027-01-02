@@ -7,6 +7,7 @@
     <title>Descargas exclusivas | CaTecnoFan</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="login.css">
     <style>
         :root {
@@ -253,23 +254,29 @@ fetchGlobalStats();
             .ex-hero h1 span { color: var(--cian-neon); }
             .ex-hero > p { font-family: sans-serif; font-weight: normal; color: #bbb; max-width: 640px; margin: 0 auto; line-height: 1.5; }
             .ex-col { padding: 18px 36px 28px; }
-            .ex-pago { margin: 0; width: 100%; max-width: none; background: #0e0e0e; border: 1px solid #2a2a2a; border-radius: 18px; padding: 28px 24px 22px; text-align: center; box-sizing: border-box; }
+            .ex-pago { position: relative; margin: 0; width: 100%; max-width: none; background: #0c1418; border: 1px solid rgba(0, 229, 255, 0.42); border-radius: 18px; padding: 28px 26px 20px; text-align: center; box-sizing: border-box; box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.08), 0 22px 48px rgba(0, 0, 0, 0.32); }
+            .ex-pago::before, .ex-pago::after { content: ""; position: absolute; width: 18px; height: 18px; pointer-events: none; border: 2px solid var(--cian-neon); }
+            .ex-pago::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+            .ex-pago::after { right: 8px; bottom: 8px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
             .ex-pago.ex-pago-ok { max-width: none; padding: 16px 22px; }
-            .ex-precio { color: #ffe14a; font-size: 2.05rem; margin: 0 0 8px; letter-spacing: 0.5px; }
-            .ex-pago-sub { margin: 0 0 18px; font-family: sans-serif; font-weight: 600; color: #9a9a9a; font-size: 0.92rem; }
+            .ex-oferta { display: inline-block; margin: 2px 0 14px; padding: 5px 12px 4px; border-radius: 999px; background: rgba(0, 80, 92, 0.55); color: #7af0ff; border: 1px solid rgba(0, 229, 255, 0.55); font-family: sans-serif; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.8px; }
+            .ex-precio { color: #ffe14a; font-size: 2.55rem; margin: 0 0 8px; letter-spacing: 0.4px; line-height: 1; text-shadow: 0 0 8px rgba(255, 225, 74, 0.85), 0 0 22px rgba(255, 225, 74, 0.45); }
+            .ex-pago-sub { margin: 0 0 26px; font-family: sans-serif; font-weight: 500; color: #8aa0a8; font-size: 0.84rem; }
+            .ex-metodo { margin: 0 0 10px; color: #d5e4e8; font-size: 0.78rem; letter-spacing: 0.7px; text-transform: uppercase; font-family: sans-serif; font-weight: 700; text-align: left; }
             .ex-pago-via { display: none; }
-            .ex-pago-regla { margin-top: 18px; padding-top: 16px; border-top: 1px solid #2f2f2f; font-family: sans-serif; font-weight: normal; font-size: 0.78rem; color: #8d8d8d; line-height: 1.5; text-align: left; }
-            .ex-pago-regla p { margin: 0; }
-            .ex-pago-regla strong { color: #e8e8e8; font-weight: 700; }
-            .ex-pago-regla hr { border: 0; border-top: 1px solid #2f2f2f; margin: 16px 0 12px; }
-            .ex-pago-contacto { text-align: center; color: #8d8d8d; }
+            .ex-pago-regla { margin-top: 2px; padding-top: 14px; border-top: 1px solid rgba(0, 229, 255, 0.18); font-family: sans-serif; font-weight: normal; font-size: 0.72rem; color: #8aa0a8; line-height: 1.5; text-align: left; }
+            .ex-pago-regla p { margin: 0 0 8px; }
+            .ex-pago-regla strong { color: #d5e4e8; font-weight: 700; }
+            .ex-pago-regla hr { display: none; }
+            .ex-pago-contacto { display: flex; align-items: center; gap: 6px; text-align: left; color: #8aa0a8; }
+            .ex-pago-contacto .sobre { width: 13px; height: 10px; flex: 0 0 auto; color: #8aa0a8; }
             .ex-pago-regla a { color: var(--cian-neon); font-weight: 700; text-decoration: none; }
             .ex-ya-pago { margin: 0; font-family: sans-serif; font-weight: 700; color: #4dff9e; font-size: 0.92rem; }
             .ex-ya-pago-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #888; font-size: 0.75rem; line-height: 1.4; }
             .ex-ya-pago-sub a { color: var(--cian-neon); }
-            .ex-pago-accion { width: 60%; max-width: 60%; margin: 0 auto; box-sizing: border-box; }
-            .ex-botones { display: flex; gap: 12px; justify-content: center; width: 100%; }
-            .ex-botones button { flex: 1; border: none; cursor: pointer; border-radius: 10px; padding: 14px 12px; font-family: 'Arial Black', sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.4px; }
+            .ex-pago-accion { width: min(620px, 100%); max-width: 100%; margin: 0 auto; box-sizing: border-box; }
+            .ex-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+            .ex-botones button { flex: 1; cursor: pointer; border-radius: 12px; }
             .ex-botones button[hidden] { display: none !important; }
             .btn-mp { background: #00b4e6; color: #041820; }
             .btn-mp:disabled { opacity: 0.55; cursor: default; }
@@ -308,117 +315,63 @@ fetchGlobalStats();
                 color: #888;
                 text-transform: none;
             }
-            .btn-mp.btn-uala-card {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 5px;
-                line-height: 1.2;
-                text-transform: none;
-                background: #fff;
-                color: #111;
-                border: 1px solid #e6e6e6;
-                border-radius: 12px;
-                padding: 12px 14px 10px;
-                width: 100%;
-                box-sizing: border-box;
-                box-shadow: 0 0 0 1px rgba(0, 180, 230, 0.22), 0 0 16px rgba(0, 180, 230, 0.28), 0 0 28px rgba(0, 180, 230, 0.14);
-                transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
-            }
-            .btn-mp.btn-uala-card:hover:not(:disabled) {
-                border-color: #cfefff;
-                box-shadow: 0 0 0 1px rgba(0, 180, 230, 0.4), 0 0 20px rgba(0, 180, 230, 0.38), 0 0 34px rgba(0, 180, 230, 0.2);
-                transform: translateY(-1px);
-            }
-            .btn-mp.btn-uala-card:disabled {
-                opacity: 0.7;
-            }
-            .btn-uala-card .btn-uala-es {
-                font-family: 'Arial Black', sans-serif;
-                font-size: 0.98rem;
-                letter-spacing: 0.5px;
-                text-transform: uppercase;
-                color: #111;
-            }
-            .btn-uala-card .btn-uala-en {
-                font-family: sans-serif;
-                font-weight: 700;
-                font-size: 0.72rem;
-                letter-spacing: 0.25px;
-                text-transform: uppercase;
-                color: #222;
-            }
-            .pay-brands {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                flex-wrap: nowrap;
-                gap: 7px;
-                margin-top: 2px;
-                max-width: 100%;
-            }
-            .pay-brands img {
-                height: 20px;
-                width: auto;
-                max-height: 20px;
-                object-fit: contain;
-                object-position: center;
-                display: block;
-                flex: 0 0 auto;
-            }
-            .pay-brands img[src="pay-visa.png"] {
-                height: 16px;
-                max-height: 16px;
-            }
-            .pay-brands img[src="pay-mastercard.png"] {
-                height: 22px;
-                max-height: 22px;
-            }
-            .btn-uala-card .btn-uala-powered {
-                font-family: sans-serif;
-                font-weight: 600;
-                font-size: 0.58rem;
-                letter-spacing: 0.2px;
-                text-transform: none;
-                color: #777;
-            }
+            .btn-mp.btn-uala-card,
             .btn-internacional {
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                gap: 5px;
-                line-height: 1.2;
-                text-transform: none;
-                background: #151515;
-                color: #fff;
-                border: 1px solid #3a3a3a;
-                border-radius: 12px;
-                padding: 12px 14px 10px;
+                gap: 3px;
                 width: 100%;
+                min-height: 108px;
                 box-sizing: border-box;
                 cursor: pointer;
+                color: #fff;
+                background: #102026;
+                border: 1px solid rgba(0, 229, 255, 0.55);
+                border-radius: 12px;
+                padding: 16px 10px 14px;
+                font-family: Inter, "Segoe UI", Arial, sans-serif;
+                text-transform: none;
             }
+            .btn-mp.btn-uala-card:hover:not(:disabled),
             .btn-internacional:hover:not(:disabled) {
-                border-color: var(--cian-neon);
-                background: #1c1c1c;
+                border-color: #7af0ff;
+                box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.28), 0 0 18px rgba(0, 229, 255, 0.28);
+                transform: translateY(-1px);
             }
-            .btn-internacional:disabled { opacity: 0.55; cursor: default; }
+            .btn-mp.btn-uala-card:disabled,
+            .btn-internacional:disabled { opacity: 0.7; cursor: default; }
+            .btn-uala-card .btn-uala-es,
             .btn-internacional .btn-int-es {
-                font-family: 'Arial Black', sans-serif;
-                font-size: 0.92rem;
+                font-family: Inter, "Segoe UI", Arial, sans-serif;
+                font-size: 0.86rem;
                 letter-spacing: 0.4px;
                 text-transform: uppercase;
+                font-weight: 800;
                 color: #fff;
             }
+            .btn-uala-card .btn-uala-en,
             .btn-internacional .btn-int-info {
-                font-family: sans-serif;
-                font-weight: 600;
-                font-size: 0.68rem;
-                letter-spacing: 0.2px;
+                font-family: Inter, "Segoe UI", Arial, sans-serif;
+                color: #9aa0b4;
+                font-size: 0.72rem;
+                font-weight: 500;
+                letter-spacing: 0;
                 text-transform: none;
-                color: #9ad8e6;
             }
+            .pay-brands {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                margin-top: 10px;
+                min-height: 22px;
+            }
+            .pay-brands img { height: 20px; width: auto; display: block; }
+            .pay-brands img[src="pay-visa.svg"] { height: 22px; width: 64px; }
+            .pay-brands img[src="pay-mastercard.svg"] { height: 22px; width: 36px; }
+            .btn-gumroad .pay-brands img[src="pay-visa.png"] { height: 16px; }
+            .btn-gumroad .pay-brands img[src="pay-mastercard.png"] { height: 22px; }
             .ex-modal[hidden] { display: none !important; }
             .ex-modal {
                 position: fixed;
@@ -535,8 +488,9 @@ fetchGlobalStats();
             .ex-sesion-sub { margin: 6px 0 0; font-family: sans-serif; font-weight: normal; color: #cfcfcf; font-size: 0.82rem; }
             .ex-sesion-sub a { color: var(--cian-neon); font-weight: 700; text-decoration: underline; }
             @media (max-width: 640px) {
+                .ex-pago { padding: 24px 16px 18px; }
                 .ex-pago-accion { width: 100%; max-width: 100%; }
-                .ex-botones { flex-direction: column; }
+                .ex-botones { grid-template-columns: 1fr; }
             }
             .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 16px 0; }
             .ex-card { background: #111; border: 1px solid #2c2c2c; border-top: 4px solid var(--cian-neon); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
@@ -558,25 +512,25 @@ fetchGlobalStats();
         </style>
         <section class="ex-hero">
             <h1>Descargas <span>exclusivas</span></h1>
-            <p>Un pago habilita las tarjetas de este sector para la cuenta con la que entraste: 10 USD (Ualá, Argentina o Gumroad, internacional).</p>
+            <p>Un pago habilita las tarjetas de este sector para la cuenta con la que entraste: 10 USD (Ualá, Argentina o pago internacional).</p>
         </section>
         <div class="ex-col">
         <div class="ex-pago" id="caja-pago">
             <div id="caja-cobro">
-                        <div class="ex-precio">
-            10 USD</div>
-                <p class="ex-pago-sub">Pago único · Acceso permanente · Ualá · Gumroad</p>
+                        <div class="ex-oferta">OFERTA: PAGO ÚNICO</div>
+                        <div class="ex-precio">10 USD</div>
+                <p class="ex-pago-sub">Pago único · Acceso permanente · Ualá</p>
                 <p class="ex-pago-via">Pago con tarjeta</p>
                 <div class="ex-pago-accion">
+                    <h2 class="ex-metodo">Método de pago</h2>
                     <div class="ex-botones">
                         <button class="btn-mp btn-uala-card" id="btn-uala" type="button">
-                            <span class="btn-uala-es">Pagar con tarjeta</span>
-                            <span class="btn-uala-en">Pay with credit or debit card</span>
-                            <span class="pay-brands" aria-hidden="true">
-                                <img src="pay-visa.png" alt="" height="18" decoding="async">
-                                <img src="pay-mastercard.png" alt="" height="18" decoding="async">
+                            <span class="btn-uala-es">Pagar 10 USD</span>
+                            <span class="btn-uala-en">Argentina (Ualá Bis)</span>
+                            <span class="pay-brands">
+                                <img src="pay-visa.svg" alt="Visa">
+                                <img src="pay-mastercard.svg" alt="Mastercard">
                             </span>
-                            <span class="btn-uala-powered">Powered by Ualá Bis</span>
                         </button>
                         <button class="btn-internacional" id="btn-internacional" type="button">
                             <span class="btn-int-es">Pago internacional</span>
@@ -599,9 +553,8 @@ fetchGlobalStats();
                         <p class="ex-sesion-sub" id="hint-registro" hidden>¿No tenés cuenta? <a href="auth.html?next=exclusivo.html">Registrate</a></p>
                     </div>
                     <div class="ex-pago-regla">
-                        <p><strong>Términos y condiciones:</strong> Un único pago de 10 USD (Ualá o Gumroad) habilita permanentemente las descargas actuales y futuras para tu cuenta.</p>
-                        <hr>
-                        <p class="ex-pago-contacto">¿Problemas con tu pago?<br><a href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a></p>
+                        <p><strong>Términos y condiciones:</strong> Un único pago de 10 USD (Ualá o pago internacional) habilita permanentemente las descargas actuales y futuras para tu cuenta.</p>
+                        <p class="ex-pago-contacto"><svg class="sobre" viewBox="0 0 16 12" aria-hidden="true"><rect x="0.7" y="0.7" width="14.6" height="10.6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.2 1.4 8 6.4 14.8 1.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>¿Problemas con tu pago? <a href="mailto:contacto@catecnofan.com">contacto@catecnofan.com</a></p>
                     </div>
                 </div>
             </div>
@@ -793,7 +746,7 @@ function mostrarEstado(texto, ok) {
     const estado = document.getElementById("estado-pago");
     const caja = document.getElementById("caja-pago");
     estado.textContent = texto;
-    if (!caja.classList.contains("ex-pago-ok")) caja.style.borderColor = ok ? "#4dff9e" : "#2a2a2a";
+    if (!caja.classList.contains("ex-pago-ok")) caja.style.borderColor = ok ? "#4dff9e" : "rgba(0, 229, 255, 0.42)";
 }
 
 function mostrarCajaPago(pagado) {
@@ -803,7 +756,7 @@ function mostrarCajaPago(pagado) {
     cobro.hidden = pagado;
     listo.hidden = !pagado;
     caja.classList.toggle("ex-pago-ok", pagado);
-    caja.style.borderColor = pagado ? "#4dff9e" : "#333";
+    caja.style.borderColor = pagado ? "#4dff9e" : "rgba(0, 229, 255, 0.42)";
 }
 
 let usuarioActual = null;
