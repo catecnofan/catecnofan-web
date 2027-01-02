@@ -922,18 +922,18 @@ const WIZARD_TOTAL_PASOS = 5;
 function attr(str) { return (str || '').toString().replace(/"/g, '&quot;'); }
 
 async function cargarProblemas() {
-    const q = query(collection(db, "diagnostico_problemas"), orderBy("orden"));
-    let snap = await getDocs(q);
-
-    if (snap.empty) {
+    const existentes = await getDocs(collection(db, "diagnostico_problemas"));
+    if (existentes.empty) {
         const batch = writeBatch(db);
         DEFAULTS.forEach((p, i) => {
             const ref = doc(collection(db, "diagnostico_problemas"));
             batch.set(ref, { orden: i, titulo: p.titulo, desc: p.desc, color: p.color, icon: p.icon, checklistTitulo: p.checklistTitulo, items: p.items });
         });
         await batch.commit();
-        snap = await getDocs(q);
     }
+
+    const q = query(collection(db, "diagnostico_problemas"), orderBy("orden"));
+    const snap = await getDocs(q);
 
     tiposInfo = {};
     checklists = {};
